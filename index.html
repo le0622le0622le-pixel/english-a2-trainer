@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英文檢定初級刷題器 | CEFR A1–A2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+    }
+    .option-btn {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white shadow-sm">
+          A2
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight text-slate-900 sm:text-lg">英文檢定初級刷題器</h1>
+          <p class="text-xs text-slate-500">CEFR A1–A2 / 全民英檢初級</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="toggleManageBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 sm:text-sm">
+          <svg class="h-4 w-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10" />
+          </svg>
+          <span>題庫管理</span>
+        </button>
+        <button id="resetProgressBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 sm:text-sm">
+          清除進度
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
+
+    <!-- 統計儀表板 -->
+    <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">已作答 / 題庫</p>
+        <p id="statAnswered" class="mt-1 text-xl font-bold text-slate-900">0 / 20</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">答對率</p>
+        <p id="statAccuracy" class="mt-1 text-xl font-bold text-emerald-600">0%</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">目前連勝</p>
+        <p id="statStreak" class="mt-1 text-xl font-bold text-indigo-600">0</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <p class="text-xs font-medium text-slate-500">錯題本</p>
+        <p id="statWrongCount" class="mt-1 text-xl font-bold text-rose-600">0</p>
+      </div>
+    </section>
+
+    <!-- 模式與分類切換 -->
+    <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <!-- 主模式 -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1">
+          <button id="modeNormalBtn" type="button" class="flex-1 rounded-lg px-4 py-2 text-sm font-medium transition sm:flex-none">
+            一般刷題
+          </button>
+          <button id="modeWrongBtn" type="button" class="flex-1 rounded-lg px-4 py-2 text-sm font-medium transition sm:flex-none">
+            錯題重練 (<span id="wrongTabBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- 分類篩選 -->
+        <div id="skillFilterGroup" class="flex flex-wrap gap-1.5">
+          <button data-skill="all" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">全部</button>
+          <button data-skill="grammar" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">文法</button>
+          <button data-skill="vocabulary" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">字彙</button>
+          <button data-skill="dialogue" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">情境應答</button>
+        </div>
+      </div>
+
+      <!-- 當前模式進度條 -->
+      <div class="mt-3 flex items-center gap-3">
+        <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+          <div id="roundProgressBar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="roundProgressText" class="shrink-0 text-xs font-medium text-slate-500">本輪 0 / 0</span>
+      </div>
+    </section>
+
+    <!-- 題目主卡片 -->
+    <section id="quizCard" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <!-- 狀態訊息（例如錯題本為空） -->
+      <div id="emptyState" class="hidden py-10 text-center">
+        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-600">
+          ✓
+        </div>
+        <h2 id="emptyStateTitle" class="text-lg font-bold text-slate-900">目前沒有錯題！</h2>
+        <p id="emptyStateDesc" class="mt-1 text-sm text-slate-500">太棒了，請繼續在一般刷題模式中練習更多題目。</p>
+        <button id="backToNormalBtn" type="button" class="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
+          回到一般刷題
+        </button>
+      </div>
+
+      <!-- 題目內容區 -->
+      <div id="questionArea">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="qLevelBadge" class="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">A2</span>
+            <span id="qSkillBadge" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">文法</span>
+            <span id="qIdText" class="text-xs font-mono text-slate-400">A2-G-001</span>
+          </div>
+          <div id="qTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <h2 id="questionText" class="mb-6 text-lg font-semibold leading-relaxed text-slate-900 sm:text-xl">
+          載入題目中...
+        </h2>
+
+        <!-- 選項列表 -->
+        <div id="optionsContainer" class="grid gap-3"></div>
+
+        <!-- 詳解與回饋區 -->
+        <div id="feedbackBox" class="mt-6 hidden rounded-2xl border p-4 fade-in sm:p-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p id="feedbackTitle" class="text-sm font-bold sm:text-base"></p>
+              <p id="feedbackExplain" class="mt-1.5 text-sm leading-relaxed text-slate-700"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部操作列 -->
+        <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
+          <p class="text-xs text-slate-400">
+            快捷鍵：按 <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-slate-600">A</kbd>–<kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-slate-600">D</kbd> 作答，<kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-slate-600">Enter</kbd> 下一題
+          </p>
+          <button id="nextBtn" type="button" class="w-full rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto">
+            下一題 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 題庫管理彈窗 -->
+    <div id="manageModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+      <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">題庫管理與匯出入</h3>
+            <p class="text-xs text-slate-500">目前題庫共 <span id="modalTotalCount" class="font-semibold text-slate-700">20</span> 題，錯題本共 <span id="modalWrongCount" class="font-semibold text-rose-600">0</span> 題</p>
+          </div>
+          <button id="closeManageBtn" type="button" class="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="關閉">
+            ✕
+          </button>
+        </div>
+
+        <!-- 下載按鈕 -->
+        <div class="mb-5 flex flex-wrap gap-2">
+          <button id="downloadBankBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            下載目前題庫 JSON
+          </button>
+          <button id="downloadWrongBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
+            下載錯題本 JSON
+          </button>
+          <button id="restoreDefaultBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100">
+            還原預設 20 題
+          </button>
+        </div>
+
+        <!-- 匯入 JSON 區 -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+          <label for="jsonImportInput" class="block text-sm font-semibold text-slate-800">貼上 JSON 陣列以擴充新題目</label>
+          <p class="mt-0.5 text-xs text-slate-500">
+            會自動跳過重複的 <code class="rounded bg-white px-1 py-0.5 font-mono">id</code>。每題需含 <code class="rounded bg-white px-1 py-0.5 font-mono">id, level, skill, question, options, answer, explanation</code>。
+          </p>
+          <textarea id="jsonImportInput" rows="7" class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder='[
+  {
+    "id": "A2-G-021",
+    "level": "A2",
+    "skill": "grammar",
+    "tags": ["preposition"],
+    "question": "My birthday is _____ July.",
+    "options": { "A": "in", "B": "on", "C": "at", "D": "to" },
+    "answer": "A",
+    "explanation": "月份前使用介系詞 in。"
+  }
+]'></textarea>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span id="importMessage" class="text-xs font-medium"></span>
+            <button id="importJsonBtn" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+              匯入並合併題庫
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自訂確認對話框（取代 alert/confirm） -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+      <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+        <h3 id="confirmTitle" class="text-base font-bold text-slate-900">確定要清除進度嗎？</h3>
+        <p id="confirmDesc" class="mt-2 text-sm text-slate-600">這將重置您的得分、連勝、已作答紀錄與錯題本，但會保留自訂匯入的題庫。</p>
+        <div class="mt-5 flex justify-end gap-2">
+          <button id="confirmCancelBtn" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">取消</button>
+          <button id="confirmOkBtn" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">確定清除</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast 通知 -->
+    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
+  </main>
+
+  <script>
+    // ==============================
+    // 1. 內建 20 題 CEFR A1-A2 種子題庫
+    // ==============================
+    const DEFAULT_BANK = [
+      // Grammar (文法) - 8 題
+      {
+        id: "A2-G-001",
+        level: "A2",
+        skill: "grammar",
+        tags: ["現在簡單式", "第三人稱"],
+        question: "My brother usually _____ to work by MRT.",
+        options: { A: "go", B: "goes", C: "going", D: "gone" },
+        answer: "B",
+        explanation: "主詞 My brother 為第三人稱單數，加上頻率副詞 usually（通常），表示習慣動作，應使用現在簡單式 goes。"
+      },
+      {
+        id: "A2-G-002",
+        level: "A1",
+        skill: "grammar",
+        tags: ["介系詞", "時間地點"],
+        question: "I will meet you _____ the train station at 8:00 a.m.",
+        options: { A: "on", B: "at", C: "in", D: "to" },
+        answer: "B",
+        explanation: "表示在特定的地點（車站、公車站等小範圍定點）會合，介系詞應使用 at。"
+      },
+      {
+        id: "A2-G-003",
+        level: "A2",
+        skill: "grammar",
+        tags: ["過去簡單式"],
+        question: "They _____ a great movie at the theater last night.",
+        options: { A: "watch", B: "are watching", C: "watched", D: "will watch" },
+        answer: "C",
+        explanation: "句尾時間副詞 last night（昨晚）提示為過去時間，因此動詞需用過去式 watched。"
+      },
+      {
+        id: "A2-G-004",
+        level: "A2",
+        skill: "grammar",
+        tags: ["比較級"],
+        question: "Today is much _____ than yesterday, so you should wear a coat.",
+        options: { A: "cold", B: "colder", C: "coldest", D: "the coldest" },
+        answer: "B",
+        explanation: "句中有 than（比…），表示兩天之間的比較，應使用形容詞比較級 colder。"
+      },
+      {
+        id: "A2-G-005",
+        level: "A2",
+        skill: "grammar",
+        tags: ["未來式"],
+        question: "She _____ visit her grandparents in Tainan next weekend.",
+        options: { A: "is going to", B: "went to", C: "was going", D: "has been" },
+        answer: "A",
+        explanation: "句尾 next weekend（下週末）表示未來計畫，be going to + 原形動詞用來表達計畫好的未來動作。"
+      },
+      {
+        id: "A2-G-006",
+        level: "A1",
+        skill: "grammar",
+        tags: ["可數/不可數"],
+        question: "How _____ sugar do you want in your coffee?",
+        options: { A: "many", B: "few", C: "much", D: "a lot" },
+        answer: "C",
+        explanation: "sugar（糖）為不可數名詞，詢問數量時應使用 How much。"
+      },
+      {
+        id: "A2-G-007",
+        level: "A2",
+        skill: "grammar",
+        tags: ["連接詞"],
+        question: "He stayed home today _____ he had a bad cold.",
+        options: { A: "but", B: "because", C: "or", D: "so" },
+        answer: "B",
+        explanation: "前後句為因果關係，「因為」他重感冒所以待在家，應選 because。"
+      },
+      {
+        id: "A2-G-008",
+        level: "A2",
+        skill: "grammar",
+        tags: ["助動詞"],
+        question: "You _____ run in the library. Please walk quietly.",
+        options: { A: "mustn't", B: "don't", C: "need", D: "can" },
+        answer: "A",
+        explanation: "圖書館內「禁止」奔跑，mustn't 表示強烈禁止或規定不允許。"
+      },
+
+      // Vocabulary (字彙) - 7 題
+      {
+        id: "A2-V-001",
+        level: "A2",
+        skill: "vocabulary",
+        tags: ["片語動詞", "日常"],
+        question: "Please remember to _____ the lights before you leave the room.",
+        options: { A: "turn off", B: "put on", C: "look for", D: "take up" },
+        answer: "A",
+        explanation: "turn off 表示「關掉（電器、燈光）」。put on 是穿上；look for 是尋找；take up 是開始從事。"
+      },
+      {
+        id: "A2-V-002",
+        level: "A1",
+        skill: "vocabulary",
+        tags: ["天氣"],
+        question: "The weather forecast says it will be _____ tomorrow, so bring an umbrella.",
+        options: { A: "rainy", B: "sunny", C: "windy", D: "dry" },
+        answer: "A",
+        explanation: "後半句提到要帶雨傘（bring an umbrella），故明天應該會「下雨的（rainy）」。"
+      },
+      {
+        id: "A2-V-003",
+        level: "A2",
+        skill: "vocabulary",
+        tags: ["交通"],
+        question: "We need to buy a train _____ before we get on the platform.",
+        options: { A: "menu", B: "ticket", C: "recipe", D: "postcard" },
+        answer: "B",
+        explanation: "進入月台前需要買的是火車「票（ticket）」。"
+      },
+      {
+        id: "A2-V-004",
+        level: "A2",
+        skill: "vocabulary",
+        tags: ["購物", "形容詞"],
+        question: "This jacket is too _____. Do you have a cheaper one?",
+        options: { A: "light", B: "expensive", C: "delicious", D: "friendly" },
+        answer: "B",
+        explanation: "後半句問有沒有更便宜的（cheaper），表示這件外套太「貴（expensive）」。"
+      },
+      {
+        id: "A2-V-005",
+        level: "A2",
+        skill: "vocabulary",
+        tags: ["健康"],
+        question: "Tom feels sick and has a high _____. He should see a doctor.",
+        options: { A: "fever", B: "hobby", C: "bridge", D: "price" },
+        answer: "A",
+        explanation: "has a high fever 是固定搭配，意為「發高燒」。"
+      },
+      {
+        id: "A2-V-006",
+        level: "A1",
+        skill: "vocabulary",
+        tags: ["家庭與日常"],
+        question: "Could you please _____ me a favor and open the window?",
+        options: { A: "make", B: "do", C: "take", D: "have" },
+        answer: "B",
+        explanation: "do someone a favor 為固定片語，意為「幫某人一個忙」。"
+      },
+      {
+        id: "A2-V-007",
+        level: "A2",
+        skill: "vocabulary",
+        tags: ["飲食"],
+        question: "The soup tastes a little bland. Could you pass me the _____?",
+        options: { A: "salt", B: "fork", C: "napkin", D: "plate" },
+        answer: "A",
+        explanation: "bland 意為「味道清淡的」，因此需要遞「鹽（salt）」來調味。"
+      },
+
+      // Dialogue (情境應答) - 5 題
+      {
+        id: "A2-D-001",
+        level: "A2",
+        skill: "dialogue",
+        tags: ["道歉回應"],
+        question: "A: I'm really sorry I'm late.\nB: _____. We just started.",
+        options: { A: "You're welcome", B: "Good luck", C: "Never mind", D: "Here you are" },
+        answer: "C",
+        explanation: "對方道歉時，若不介意可回應 Never mind.（沒關係），且後面補充「我們才剛開始」。"
+      },
+      {
+        id: "A2-D-002",
+        level: "A1",
+        skill: "dialogue",
+        tags: ["問路"],
+        question: "A: Excuse me, how can I get to the post office?\nB: _____",
+        options: {
+          A: "It opens at nine o'clock.",
+          B: "Go straight and turn left at the corner.",
+          C: "I sent a letter yesterday.",
+          D: "Yes, I like the post office."
+        },
+        answer: "B",
+        explanation: "對方詢問如何前往郵局，應回答路線指引：直走並在轉角左轉。"
+      },
+      {
+        id: "A2-D-003",
+        level: "A2",
+        skill: "dialogue",
+        tags: ["餐廳點餐"],
+        question: "Waiter: Are you ready to order?\nCustomer: _____",
+        options: {
+          A: "Yes, I'd like a cheeseburger and iced tea.",
+          B: "It's on the second floor.",
+          C: "No, I don't know her name.",
+          D: "Thank you for the gift."
+        },
+        answer: "A",
+        explanation: "服務生問是否準備好點餐，自然回應為點選餐點內容（I'd like...）。"
+      },
+      {
+        id: "A2-D-004",
+        level: "A2",
+        skill: "dialogue",
+        tags: ["邀約回應"],
+        question: "A: Would you like to go hiking with us this Sunday?\nB: _____, I have to study for an exam.",
+        options: {
+          A: "Sure, let's go",
+          B: "I'm afraid not",
+          C: "Me too",
+          D: "Sounds great"
+        },
+        answer: "B",
+        explanation: "後半句說明必須準備考試，代表婉拒邀約，應用 I'm afraid not.（恐怕不行）。"
+      },
+      {
+        id: "A2-D-005",
+        level: "A1",
+        skill: "dialogue",
+        tags: ["電話用語"],
+        question: "A: Hello, may I speak to Kevin, please?\nB: _____",
+        options: {
+          A: "Hold on a moment, please.",
+          B: "I'm going to bed now.",
+          C: "It's very expensive.",
+          D: "Nice to meet you, Kevin."
+        },
+        answer: "A",
+        explanation: "電話中找人時，請對方稍等的常用語是 Hold on a moment, please."
+      }
+    ];
+
+    const SKILL_LABELS = {
+      all: "全部",
+      grammar: "文法",
+      vocabulary: "字彙",
+      dialogue: "情境應答"
+    };
+
+    const STORAGE_KEY_BANK = "en_a2_trainer_bank_v1";
+    const STORAGE_KEY_STATE = "en_a2_trainer_state_v1";
+
+    // ==============================
+    // 2. 狀態管理與 localStorage
+    // ==============================
+    let bank = [];
+    let state = {
+      answeredCount: 0,
+      correctCount: 0,
+      streak: 0,
+      seenIdsByScope: {}, // { "normal:all": [...], "wrong": [...] }
+      wrongIds: []
+    };
+
+    let currentMode = "normal"; // "normal" | "wrong"
+    let currentSkill = "all";   // "all" | "grammar" | "vocabulary" | "dialogue"
+    let currentQuestion = null;
+    let isAnswered = false;
+    let pendingConfirmAction = null;
+
+    function loadData() {
+      try {
+        const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK));
+        bank = Array.isArray(savedBank) && savedBank.length > 0 ? savedBank : [...DEFAULT_BANK];
+      } catch {
+        bank = [...DEFAULT_BANK];
+      }
+
+      try {
+        const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY_STATE));
+        if (savedState && typeof savedState === "object") {
+          state = {
+            answeredCount: Number(savedState.answeredCount) || 0,
+            correctCount: Number(savedState.correctCount) || 0,
+            streak: Number(savedState.streak) || 0,
+            seenIdsByScope: savedState.seenIdsByScope || {},
+            wrongIds: Array.isArray(savedState.wrongIds) ? savedState.wrongIds : []
+          };
+        }
+      } catch {
+        // 忽略解析錯誤，使用預設狀態
+      }
+    }
+
+    function saveBank() {
+      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bank));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+    }
+
+    function getScopeKey() {
+      return currentMode === "wrong" ? "wrong" : `normal:${currentSkill}`;
+    }
+
+    function getPool() {
+      if (currentMode === "wrong") {
+        const wrongSet = new Set(state.wrongIds);
+        return bank.filter(q => wrongSet.has(q.id));
+      }
+      if (currentSkill === "all") return bank;
+      return bank.filter(q => q.skill === currentSkill);
+    }
+
+    // ==============================
+    // 3. UI 元件參照
+    // ==============================
+    const el = {
+      statAnswered: document.getElementById("statAnswered"),
+      statAccuracy: document.getElementById("statAccuracy"),
+      statStreak: document.getElementById("statStreak"),
+      statWrongCount: document.getElementById("statWrongCount"),
+      wrongTabBadge: document.getElementById("wrongTabBadge"),
+      modeNormalBtn: document.getElementById("modeNormalBtn"),
+      modeWrongBtn: document.getElementById("modeWrongBtn"),
+      skillFilterGroup: document.getElementById("skillFilterGroup"),
+      roundProgressBar: document.getElementById("roundProgressBar"),
+      roundProgressText: document.getElementById("roundProgressText"),
+      emptyState: document.getElementById("emptyState"),
+      emptyStateTitle: document.getElementById("emptyStateTitle"),
+      emptyStateDesc: document.getElementById("emptyStateDesc"),
+      backToNormalBtn: document.getElementById("backToNormalBtn"),
+      questionArea: document.getElementById("questionArea"),
+      qLevelBadge: document.getElementById("qLevelBadge"),
+      qSkillBadge: document.getElementById("qSkillBadge"),
+      qIdText: document.getElementById("qIdText"),
+      qTags: document.getElementById("qTags"),
+      questionText: document.getElementById("questionText"),
+      optionsContainer: document.getElementById("optionsContainer"),
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackExplain: document.getElementById("feedbackExplain"),
+      nextBtn: document.getElementById("nextBtn"),
+      // Modal & Controls
+      toggleManageBtn: document.getElementById("toggleManageBtn"),
+      closeManageBtn: document.getElementById("closeManageBtn"),
+      manageModal: document.getElementById("manageModal"),
+      modalTotalCount: document.getElementById("modalTotalCount"),
+      modalWrongCount: document.getElementById("modalWrongCount"),
+      downloadBankBtn: document.getElementById("downloadBankBtn"),
+      downloadWrongBtn: document.getElementById("downloadWrongBtn"),
+      restoreDefaultBtn: document.getElementById("restoreDefaultBtn"),
+      jsonImportInput: document.getElementById("jsonImportInput"),
+      importJsonBtn: document.getElementById("importJsonBtn"),
+      importMessage: document.getElementById("importMessage"),
+      resetProgressBtn: document.getElementById("resetProgressBtn"),
+      confirmModal: document.getElementById("confirmModal"),
+      confirmTitle: document.getElementById("confirmTitle"),
+      confirmDesc: document.getElementById("confirmDesc"),
+      confirmCancelBtn: document.getElementById("confirmCancelBtn"),
+      confirmOkBtn: document.getElementById("confirmOkBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    // ==============================
+    // 4. 畫面更新與抽題邏輯
+    // ==============================
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("opacity-0");
+      el.toast.classList.add("opacity-100");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.toast.classList.remove("opacity-100");
+        el.toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    function updateStatsUI() {
+      const accuracy = state.answeredCount === 0
+        ? 0
+        : Math.round((state.correctCount / state.answeredCount) * 100);
+
+      el.statAnswered.textContent = `${state.answeredCount} / ${bank.length}`;
+      el.statAccuracy.textContent = `${accuracy}%`;
+      el.statStreak.textContent = `${state.streak}`;
+      el.statWrongCount.textContent = `${state.wrongIds.length}`;
+      el.wrongTabBadge.textContent = `${state.wrongIds.length}`;
+      el.modalTotalCount.textContent = `${bank.length}`;
+      el.modalWrongCount.textContent = `${state.wrongIds.length}`;
+    }
+
+    function updateModeUI() {
+      const isNormal = currentMode === "normal";
+      el.modeNormalBtn.className = isNormal
+        ? "flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition sm:flex-none"
+        : "flex-1 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900 sm:flex-none";
+
+      el.modeWrongBtn.className = !isNormal
+        ? "flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition sm:flex-none"
+        : "flex-1 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900 sm:flex-none";
+
+      el.skillFilterGroup.classList.toggle("opacity-40", !isNormal);
+      el.skillFilterGroup.classList.toggle("pointer-events-none", !isNormal);
+
+      document.querySelectorAll(".skill-btn").forEach(btn => {
+        const active = btn.dataset.skill === currentSkill;
+        btn.className = active
+          ? "skill-btn rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm"
+          : "skill-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200 sm:text-sm";
+      });
+    }
+
+    function updateProgressBar() {
+      const pool = getPool();
+      const scope = getScopeKey();
+      const seen = new Set(state.seenIdsByScope[scope] || []);
+      const validSeenCount = pool.filter(q => seen.has(q.id)).length;
+      const total = pool.length;
+      const pct = total === 0 ? 0 : Math.round((validSeenCount / total) * 100);
+      el.roundProgressBar.style.width = `${pct}%`;
+      el.roundProgressText.textContent = `本輪 ${validSeenCount} / ${total}`;
+    }
+
+    function drawNextQuestion() {
+      const pool = getPool();
+
+      if (pool.length === 0) {
+        currentQuestion = null;
+        el.questionArea.classList.add("hidden");
+        el.emptyState.classList.remove("hidden");
+        if (currentMode === "wrong") {
+          el.emptyStateTitle.textContent = "目前沒有錯題！";
+          el.emptyStateDesc.textContent = "太棒了，請繼續在一般刷題模式中練習更多題目。";
+        } else {
+          el.emptyStateTitle.textContent = "此分類暫無題目";
+          el.emptyStateDesc.textContent = "您可以切換其他分類，或在右上角「題庫管理」匯入新題目。";
+        }
+        updateProgressBar();
+        return;
+      }
+
+      el.emptyState.classList.add("hidden");
+      el.questionArea.classList.remove("hidden");
+
+      const scope = getScopeKey();
+      if (!state.seenIdsByScope[scope]) state.seenIdsByScope[scope] = [];
+      let seenSet = new Set(state.seenIdsByScope[scope]);
+
+      let candidates = pool.filter(q => !seenSet.has(q.id));
+      if (candidates.length === 0) {
+        // 本輪抽完，自動重置此範圍的不重複紀錄
+        state.seenIdsByScope[scope] = [];
+        seenSet = new Set();
+        candidates = pool;
+        if (pool.length > 1) showToast("本輪題目已完成，已自動重新洗牌！");
+      }
+
+      const nextQ = candidates[Math.floor(Math.random() * candidates.length)];
+      currentQuestion = nextQ;
+      isAnswered = false;
+      renderQuestion(nextQ);
+      updateProgressBar();
+    }
+
+    function renderQuestion(q) {
+      el.qLevelBadge.textContent = q.level || "A2";
+      el.qSkillBadge.textContent = SKILL_LABELS[q.skill] || q.skill;
+      el.qIdText.textContent = q.id;
+
+      el.qTags.innerHTML = "";
+      (q.tags || []).slice(0, 3).forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600";
+        span.textContent = `#${tag}`;
+        el.qTags.appendChild(span);
+      });
+
+      el.questionText.innerHTML = escapeHtml(q.question).replace(/\n/g, "<br />");
+
+      el.optionsContainer.innerHTML = "";
+      ["A", "B", "C", "D"].forEach(key => {
+        if (!q.options || q.options[key] === undefined) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.option = key;
+        btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-indigo-300 hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-200";
+        btn.innerHTML = `
+          <span class="opt-key flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-bold text-slate-700">${key}</span>
+          <span class="text-sm font-medium text-slate-800 sm:text-base">${escapeHtml(q.options[key])}</span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(key));
+        el.optionsContainer.appendChild(btn);
+      });
+
+      el.feedbackBox.classList.add("hidden");
+      el.nextBtn.disabled = true;
+    }
+
+    function handleAnswer(selectedKey) {
+      if (!currentQuestion || isAnswered) return;
+      isAnswered = true;
+
+      const isCorrect = selectedKey === currentQuestion.answer;
+      state.answeredCount += 1;
+      if (isCorrect) {
+        state.correctCount += 1;
+        state.streak += 1;
+        // 錯題重練模式答對時，移出錯題本
+        if (currentMode === "wrong") {
+          state.wrongIds = state.wrongIds.filter(id => id !== currentQuestion.id);
+        }
+      } else {
+        state.streak = 0;
+        if (!state.wrongIds.includes(currentQuestion.id)) {
+          state.wrongIds.push(currentQuestion.id);
+        }
+      }
+
+      const scope = getScopeKey();
+      if (!state.seenIdsByScope[scope]) state.seenIdsByScope[scope] = [];
+      if (!state.seenIdsByScope[scope].includes(currentQuestion.id)) {
+        state.seenIdsByScope[scope].push(currentQuestion.id);
+      }
+
+      saveState();
+      updateStatsUI();
+      updateProgressBar();
+
+      // 標示選項顏色
+      el.optionsContainer.querySelectorAll("button").forEach(btn => {
+        const key = btn.dataset.option;
+        btn.disabled = true;
+        const badge = btn.querySelector(".opt-key");
+
+        if (key === currentQuestion.answer) {
+          btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 text-left";
+          badge.className = "opt-key flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white";
+        } else if (key === selectedKey && !isCorrect) {
+          btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 text-left";
+          badge.className = "opt-key flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-sm font-bold text-white";
+        } else {
+          btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left opacity-60";
+        }
+      });
+
+      // 顯示詳解
+      el.feedbackBox.classList.remove("hidden");
+      if (isCorrect) {
+        el.feedbackBox.className = "mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 fade-in sm:p-5";
+        el.feedbackTitle.className = "text-sm font-bold text-emerald-800 sm:text-base";
+        el.feedbackTitle.textContent = currentMode === "wrong"
+          ? "✓ 答對了！這題已從錯題本移除。"
+          : `✓ 答對了！目前連勝 ${state.streak} 題`;
+      } else {
+        el.feedbackBox.className = "mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 fade-in sm:p-5";
+        el.feedbackTitle.className = "text-sm font-bold text-rose-800 sm:text-base";
+        el.feedbackTitle.textContent = `✕ 答錯了，正確答案是 ${currentQuestion.answer}（已加入錯題本）`;
+      }
+      el.feedbackExplain.textContent = currentQuestion.explanation || "無詳解說明。";
+
+      el.nextBtn.disabled = false;
+      el.nextBtn.focus();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function openConfirm(title, desc, onOk) {
+      el.confirmTitle.textContent = title;
+      el.confirmDesc.textContent = desc;
+      pendingConfirmAction = onOk;
+      el.confirmModal.classList.remove("hidden");
+      el.confirmModal.classList.add("flex");
+    }
+
+    function closeConfirm() {
+      el.confirmModal.classList.add("hidden");
+      el.confirmModal.classList.remove("flex");
+      pendingConfirmAction = null;
+    }
+
+    // ==============================
+    // 5. 事件綁定
+    // ==============================
+    el.modeNormalBtn.addEventListener("click", () => {
+      currentMode = "normal";
+      updateModeUI();
+      drawNextQuestion();
+    });
+
+    el.modeWrongBtn.addEventListener("click", () => {
+      currentMode = "wrong";
+      updateModeUI();
+      drawNextQuestion();
+    });
+
+    el.backToNormalBtn.addEventListener("click", () => {
+      currentMode = "normal";
+      updateModeUI();
+      drawNextQuestion();
+    });
+
+    document.querySelectorAll(".skill-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentSkill = btn.dataset.skill;
+        updateModeUI();
+        drawNextQuestion();
+      });
+    });
+
+    el.nextBtn.addEventListener("click", drawNextQuestion);
+
+    // 鍵盤快捷鍵：A/B/C/D 作答、Enter 下一題
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target.tagName.toLowerCase();
+      if (tag === "textarea" || tag === "input") return;
+      if (!el.manageModal.classList.contains("hidden") || !el.confirmModal.classList.contains("hidden")) {
+        if (e.key === "Escape") {
+          el.manageModal.classList.add("hidden");
+          el.manageModal.classList.remove("flex");
+          closeConfirm();
+        }
+        return;
+      }
+
+      const key = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(key) && !isAnswered && currentQuestion) {
+        handleAnswer(key);
+      } else if (e.key === "Enter" && isAnswered) {
+        e.preventDefault();
+        drawNextQuestion();
+      }
+    });
+
+    // 題庫管理彈窗
+    el.toggleManageBtn.addEventListener("click", () => {
+      el.importMessage.textContent = "";
+      updateStatsUI();
+      el.manageModal.classList.remove("hidden");
+      el.manageModal.classList.add("flex");
+    });
+
+    el.closeManageBtn.addEventListener("click", () => {
+      el.manageModal.classList.add("hidden");
+      el.manageModal.classList.remove("flex");
+    });
+
+    el.manageModal.addEventListener("click", (e) => {
+      if (e.target === el.manageModal) {
+        el.manageModal.classList.add("hidden");
+        el.manageModal.classList.remove("flex");
+      }
+    });
+
+    el.downloadBankBtn.addEventListener("click", () => {
+      downloadJson("english-a2-bank.json", bank);
+      showToast("已下載目前題庫 JSON");
+    });
+
+    el.downloadWrongBtn.addEventListener("click", () => {
+      const wrongSet = new Set(state.wrongIds);
+      const wrongQuestions = bank.filter(q => wrongSet.has(q.id));
+      downloadJson("english-a2-wrong-questions.json", wrongQuestions);
+      showToast(`已下載錯題本（共 ${wrongQuestions.length} 題）`);
+    });
+
+    el.restoreDefaultBtn.addEventListener("click", () => {
+      openConfirm(
+        "還原預設題庫？",
+        "將把題庫重設為內建的 20 題種子題目，自訂匯入的題目會被移除。",
+        () => {
+          bank = [...DEFAULT_BANK];
+          saveBank();
+          updateStatsUI();
+          drawNextQuestion();
+          showToast("已還原預設 20 題題庫");
+        }
+      );
+    });
+
+    el.importJsonBtn.addEventListener("click", () => {
+      const raw = el.jsonImportInput.value.trim();
+      if (!raw) {
+        el.importMessage.className = "text-xs font-medium text-rose-600";
+        el.importMessage.textContent = "請先貼上 JSON 陣列內容。";
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+          throw new Error("最外層必須是 JSON 陣列 [ ... ]");
+        }
+
+        const existingIds = new Set(bank.map(q => q.id));
+        let added = 0;
+        let skipped = 0;
+
+        parsed.forEach(item => {
+          const valid =
+            item &&
+            typeof item.id === "string" &&
+            typeof item.question === "string" &&
+            item.options &&
+            ["A", "B", "C", "D"].includes(item.answer);
+
+          if (!valid || existingIds.has(item.id)) {
+            skipped += 1;
+            return;
+          }
+
+          bank.push({
+            id: item.id,
+            level: item.level || "A2",
+            skill: ["grammar", "vocabulary", "dialogue"].includes(item.skill) ? item.skill : "grammar",
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            question: item.question,
+            options: item.options,
+            answer: item.answer,
+            explanation: item.explanation || "無詳解說明。"
+          });
+          existingIds.add(item.id);
+          added += 1;
+        });
+
+        saveBank();
+        updateStatsUI();
+        updateProgressBar();
+        el.importMessage.className = "text-xs font-medium text-emerald-700";
+        el.importMessage.textContent = `匯入完成：新增 ${added} 題，跳過 ${skipped} 題（重複或格式不符）。`;
+        if (added > 0) {
+          el.jsonImportInput.value = "";
+          showToast(`成功新增 ${added} 題！`);
+        }
+      } catch (err) {
+        el.importMessage.className = "text-xs font-medium text-rose-600";
+        el.importMessage.textContent = `JSON 解析失敗：${err.message}`;
+      }
+    });
+
+    // 清除進度確認
+    el.resetProgressBtn.addEventListener("click", () => {
+      openConfirm(
+        "確定要清除進度嗎？",
+        "這將重置您的得分、連勝、已作答紀錄與錯題本，但會保留自訂匯入的題庫。",
+        () => {
+          state = {
+            answeredCount: 0,
+            correctCount: 0,
+            streak: 0,
+            seenIdsByScope: {},
+            wrongIds: []
+          };
+          saveState();
+          updateStatsUI();
+          drawNextQuestion();
+          showToast("已清除所有作答進度");
+        }
+      );
+    });
+
+    el.confirmCancelBtn.addEventListener("click", closeConfirm);
+    el.confirmOkBtn.addEventListener("click", () => {
+      if (typeof pendingConfirmAction === "function") pendingConfirmAction();
+      closeConfirm();
+    });
+
+    // ==============================
+    // 6. 啟動應用
+    // ==============================
+    loadData();
+    updateStatsUI();
+    updateModeUI();
+    drawNextQuestion();
+  </script>
+</body>
+</html>
