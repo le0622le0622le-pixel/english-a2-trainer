@@ -3,1232 +3,841 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>英文檢定初級刷題器 | CEFR A1–A2</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <title>英文檢定初級 (A1–A2) 無限刷題器</title>
   <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --passage-bg: #eef2ff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: "Inter", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-box .label { font-size: 0.78rem; color: var(--muted); }
+    .stat-box .value { font-size: 1.2rem; font-weight: 700; color: var(--text); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--primary); color: var(--primary); }
+    button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-hover); color: #fff; }
+    button.success-btn {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+    button.success-btn:hover { background: #115e59; color: #fff; }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .toast {
+      display: none;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 600;
+    }
+    .badge.reading { background: #e0e7ff; color: #3730a3; }
+    .badge.grammar { background: #fef3c7; color: #92400e; }
+    .badge.vocabulary { background: #dcfce7; color: #166534; }
+    .badge.dialogue { background: #fae8ff; color: #86198f; }
+
+    .passage-box {
+      background: var(--passage-bg);
+      border-left: 4px solid var(--primary);
+      padding: 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      white-space: pre-line;
+      font-size: 0.95rem;
+    }
+    .passage-title {
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      white-space: pre-line;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
     }
     .option-btn {
-      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 1rem;
     }
-    .option-btn:active:not(:disabled) {
-      transform: scale(0.99);
+    .option-btn .key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      font-weight: 700;
+      font-size: 0.85rem;
+      flex-shrink: 0;
     }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out;
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
     }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+    .option-btn:disabled { cursor: default; }
+
+    .feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    .feedback.show { display: block; }
+    .feedback .result-title { font-weight: 700; margin-bottom: 4px; }
+    .feedback.ok .result-title { color: var(--success); }
+    .feedback.bad .result-title { color: var(--danger); }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); }
+
+    details {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    textarea {
+      width: 100%;
+      height: 130px;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 600px) {
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+<body>
+  <div class="container">
+    <header>
+      <h1>英文檢定初級 (A1–A2) 無限刷題器</h1>
+      <p>內建 30 題種子題庫（含閱讀測驗）＋ 刷完自動生成新題庫引擎</p>
+    </header>
 
-  <!-- 頂部導覽列 -->
-  <header class="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-    <div class="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white shadow-sm">
-          A2
-        </div>
-        <div>
-          <h1 class="text-base font-bold leading-tight text-slate-900 sm:text-lg">英文檢定初級刷題器</h1>
-          <p class="text-xs text-slate-500">CEFR A1–A2 / 全民英檢初級</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <button id="toggleManageBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 sm:text-sm">
-          <svg class="h-4 w-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10" />
-          </svg>
-          <span>題庫管理</span>
-        </button>
-        <button id="resetProgressBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700 hover:bg-rose-100 sm:text-sm">
-          清除進度
-        </button>
-      </div>
+    <div class="stats-bar">
+      <div class="stat-box"><div class="label">題庫總數</div><div class="value" id="statTotal">0</div></div>
+      <div class="stat-box"><div class="label">已作答</div><div class="value" id="statDone">0</div></div>
+      <div class="stat-box"><div class="label">答對率</div><div class="value" id="statAcc">0%</div></div>
+      <div class="stat-box"><div class="label">錯題本</div><div class="value" id="statWrong">0</div></div>
     </div>
-  </header>
 
-  <main class="mx-auto max-w-4xl px-4 py-6 sm:px-6">
-
-    <!-- 統計儀表板 -->
-    <section class="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">已作答 / 題庫</p>
-        <p id="statAnswered" class="mt-1 text-xl font-bold text-slate-900">0 / 20</p>
+    <div class="controls">
+      <div class="btn-group" id="filterGroup">
+        <button data-filter="all" class="active">全部</button>
+        <button data-filter="grammar">文法</button>
+        <button data-filter="vocabulary">字彙</button>
+        <button data-filter="dialogue">情境會話</button>
+        <button data-filter="reading">閱讀測驗</button>
+        <button data-filter="wrong">錯題重練</button>
       </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">答對率</p>
-        <p id="statAccuracy" class="mt-1 text-xl font-bold text-emerald-600">0%</p>
-      </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">目前連勝</p>
-        <p id="statStreak" class="mt-1 text-xl font-bold text-indigo-600">0</p>
-      </div>
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <p class="text-xs font-medium text-slate-500">錯題本</p>
-        <p id="statWrongCount" class="mt-1 text-xl font-bold text-rose-600">0</p>
-      </div>
-    </section>
-
-    <!-- 模式與分類切換 -->
-    <section class="mb-5 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <!-- 主模式 -->
-        <div class="inline-flex rounded-xl bg-slate-100 p-1">
-          <button id="modeNormalBtn" type="button" class="flex-1 rounded-lg px-4 py-2 text-sm font-medium transition sm:flex-none">
-            一般刷題
-          </button>
-          <button id="modeWrongBtn" type="button" class="flex-1 rounded-lg px-4 py-2 text-sm font-medium transition sm:flex-none">
-            錯題重練 (<span id="wrongTabBadge">0</span>)
-          </button>
-        </div>
-
-        <!-- 分類篩選 -->
-        <div id="skillFilterGroup" class="flex flex-wrap gap-1.5">
-          <button data-skill="all" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">全部</button>
-          <button data-skill="grammar" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">文法</button>
-          <button data-skill="vocabulary" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">字彙</button>
-          <button data-skill="dialogue" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">情境應答</button>
-          <button data-skill="reading" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">閱讀測驗</button>
-        </div>
-      </div>
-
-      <!-- 當前模式進度條 -->
-      <div class="mt-3 flex items-center gap-3">
-        <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-          <div id="roundProgressBar" class="h-full rounded-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <span id="roundProgressText" class="shrink-0 text-xs font-medium text-slate-500">本輪 0 / 0</span>
-      </div>
-    </section>
-
-    <!-- 題目主卡片 -->
-    <section id="quizCard" class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-      <!-- 狀態訊息（例如錯題本為空） -->
-      <div id="emptyState" class="hidden py-10 text-center">
-        <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-2xl text-emerald-600">
-          ✓
-        </div>
-        <h2 id="emptyStateTitle" class="text-lg font-bold text-slate-900">目前沒有錯題！</h2>
-        <p id="emptyStateDesc" class="mt-1 text-sm text-slate-500">太棒了，請繼續在一般刷題模式中練習更多題目。</p>
-        <button id="backToNormalBtn" type="button" class="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
-          回到一般刷題
-        </button>
-      </div>
-
-      <!-- 題目內容區 -->
-      <div id="questionArea">
-        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <span id="qLevelBadge" class="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">A2</span>
-            <span id="qSkillBadge" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">文法</span>
-            <span id="qIdText" class="text-xs font-mono text-slate-400">A2-G-001</span>
-          </div>
-          <div id="qTags" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <!-- 閱讀短文卡片（僅在含有 passage 欄位時顯示） -->
-        <div id="passageCard" class="mb-6 hidden rounded-2xl border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50/90 p-4 sm:p-5 fade-in">
-          <div class="mb-2.5 flex items-center gap-2">
-            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 text-xs font-bold text-indigo-700">
-              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-              </svg>
-            </span>
-            <h3 id="passageTitle" class="text-sm font-bold text-slate-800 sm:text-base"></h3>
-          </div>
-          <div id="passageContent" class="text-sm leading-7 text-slate-700 sm:text-[15px]"></div>
-        </div>
-
-        <h2 id="questionText" class="mb-6 text-lg font-semibold leading-relaxed text-slate-900 sm:text-xl">
-          載入題目中...
-        </h2>
-
-        <!-- 選項列表 -->
-        <div id="optionsContainer" class="grid gap-3"></div>
-
-        <!-- 詳解與回饋區 -->
-        <div id="feedbackBox" class="mt-6 hidden rounded-2xl border p-4 fade-in sm:p-5">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p id="feedbackTitle" class="text-sm font-bold sm:text-base"></p>
-              <p id="feedbackExplain" class="mt-1.5 text-sm leading-relaxed text-slate-700"></p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 底部操作列 -->
-        <div class="mt-6 flex flex-col-reverse items-center justify-between gap-3 border-t border-slate-100 pt-5 sm:flex-row">
-          <p class="text-xs text-slate-400">
-            快捷鍵：按 <kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-slate-600">A</kbd>–<kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-slate-600">D</kbd> 作答，<kbd class="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-slate-600">Enter</kbd> 下一題
-          </p>
-          <button id="nextBtn" type="button" class="w-full rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 sm:w-auto">
-            下一題 →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 題庫管理彈窗 -->
-    <div id="manageModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-      <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-white p-5 shadow-xl sm:p-6">
-        <div class="mb-4 flex items-center justify-between">
-          <div>
-            <h3 class="text-lg font-bold text-slate-900">題庫管理與匯出入</h3>
-            <p class="text-xs text-slate-500">目前題庫共 <span id="modalTotalCount" class="font-semibold text-slate-700">20</span> 題，錯題本共 <span id="modalWrongCount" class="font-semibold text-rose-600">0</span> 題</p>
-          </div>
-          <button id="closeManageBtn" type="button" class="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="關閉">
-            ✕
-          </button>
-        </div>
-
-        <!-- 下載按鈕 -->
-        <div class="mb-5 flex flex-wrap gap-2">
-          <button id="downloadBankBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-            下載目前題庫 JSON
-          </button>
-          <button id="downloadWrongBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-100">
-            下載錯題本 JSON
-          </button>
-          <button id="restoreDefaultBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100">
-            還原預設 30 題
-          </button>
-        </div>
-
-        <!-- 匯入 JSON 區 -->
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <label for="jsonImportInput" class="block text-sm font-semibold text-slate-800">貼上 JSON 陣列以擴充新題目</label>
-          <p class="mt-0.5 text-xs text-slate-500">
-            會自動跳過重複的 <code class="rounded bg-white px-1 py-0.5 font-mono">id</code>。每題需含 <code class="rounded bg-white px-1 py-0.5 font-mono">id, level, skill, question, options, answer, explanation</code>；閱讀題可選填 <code class="rounded bg-white px-1 py-0.5 font-mono">passageTitle</code> 與 <code class="rounded bg-white px-1 py-0.5 font-mono">passage</code>。
-          </p>
-          <textarea id="jsonImportInput" rows="7" class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder='[
-  {
-    "id": "A2-R-011",
-    "level": "A2",
-    "skill": "reading",
-    "tags": ["公告"],
-    "passageTitle": "Store Notice",
-    "passage": "We are closed on Mondays.",
-    "question": "When is the store closed?",
-    "options": { "A": "Mondays", "B": "Tuesdays", "C": "Fridays", "D": "Sundays" },
-    "answer": "A",
-    "explanation": "公告第一句寫明 We are closed on Mondays."
-  }
-]'></textarea>
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <span id="importMessage" class="text-xs font-medium"></span>
-            <button id="importJsonBtn" type="button" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-              匯入並合併題庫
-            </button>
-          </div>
-        </div>
+      <div class="btn-group">
+        <button class="success-btn" id="btnGenMore">+10 新題庫</button>
       </div>
     </div>
 
-    <!-- 自訂確認對話框（取代 alert/confirm） -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-      <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-        <h3 id="confirmTitle" class="text-base font-bold text-slate-900">確定要清除進度嗎？</h3>
-        <p id="confirmDesc" class="mt-2 text-sm text-slate-600">這將重置您的得分、連勝、已作答紀錄與錯題本，但會保留自訂匯入的題庫。</p>
-        <div class="mt-5 flex justify-end gap-2">
-          <button id="confirmCancelBtn" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">取消</button>
-          <button id="confirmOkBtn" type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700">確定清除</button>
+    <div class="controls" style="margin-top:-6px;">
+      <label class="toggle-label">
+        <input type="checkbox" id="autoGenToggle" checked />
+        題庫刷完時自動生成 10 題新題目
+      </label>
+      <button id="btnResetProgress" style="font-size:0.8rem;padding:4px 10px;">重置紀錄</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div class="card" id="quizCard">
+      <div class="meta">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="badge" id="qSkill">-</span>
+          <span class="badge" id="qId">-</span>
+          <span class="badge" id="qTags" style="background:#f1f5f9;color:#475569;">-</span>
         </div>
+        <span class="hint" id="qRemain">剩餘未刷：0</span>
+      </div>
+
+      <div id="passageBox" class="passage-box" style="display:none;">
+        <div class="passage-title" id="passageTitle"></div>
+        <div id="passageContent"></div>
+      </div>
+
+      <div class="question-text" id="questionText">載入中...</div>
+      <div class="options" id="optionsBox"></div>
+
+      <div class="feedback" id="feedbackBox">
+        <div class="result-title" id="feedbackTitle"></div>
+        <div id="feedbackExp"></div>
+      </div>
+
+      <div class="actions">
+        <span class="hint">快捷鍵：A–D 作答 / Enter 下一題</span>
+        <button class="primary" id="btnNext">下一題 →</button>
       </div>
     </div>
 
-    <!-- Toast 通知 -->
-    <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
-  </main>
+    <details>
+      <summary>題庫管理（匯入 JSON / 匯出備份）</summary>
+      <p class="hint" style="margin-top:8px;">可貼上 JSON 陣列（欄位：id, skill, tags, question, options, answer, explanation；閱讀題可加 passageTitle, passage）。</p>
+      <textarea id="importArea" placeholder='[{"id":"CUSTOM-1","skill":"grammar","tags":["test"],"question":"She ___ happy.","options":{"A":"is","B":"are","C":"am","D":"be"},"answer":"A","explanation":"She 配 is。"}]'></textarea>
+      <div class="btn-group">
+        <button class="primary" id="btnImport">匯入題庫</button>
+        <button id="btnExportBank">下載目前題庫 JSON</button>
+        <button id="btnExportWrong">下載錯題本 JSON</button>
+      </div>
+    </details>
+  </div>
 
   <script>
-    // ==============================
-    // 1. 內建 30 題 CEFR A1-A2 種子題庫（含 10 題閱讀測驗）
-    // ==============================
-    const DEFAULT_BANK = [
-      // Grammar (文法) - 8 題
-      {
-        id: "A2-G-001",
-        level: "A2",
-        skill: "grammar",
-        tags: ["現在簡單式", "第三人稱"],
-        question: "My brother usually _____ to work by MRT.",
-        options: { A: "go", B: "goes", C: "going", D: "gone" },
-        answer: "B",
-        explanation: "主詞 My brother 為第三人稱單數，加上頻率副詞 usually（通常），表示習慣動作，應使用現在簡單式 goes。"
-      },
-      {
-        id: "A2-G-002",
-        level: "A1",
-        skill: "grammar",
-        tags: ["介系詞", "時間地點"],
-        question: "I will meet you _____ the train station at 8:00 a.m.",
-        options: { A: "on", B: "at", C: "in", D: "to" },
-        answer: "B",
-        explanation: "表示在特定的地點（車站、公車站等小範圍定點）會合，介系詞應使用 at。"
-      },
-      {
-        id: "A2-G-003",
-        level: "A2",
-        skill: "grammar",
-        tags: ["過去簡單式"],
-        question: "They _____ a great movie at the theater last night.",
-        options: { A: "watch", B: "are watching", C: "watched", D: "will watch" },
-        answer: "C",
-        explanation: "句尾時間副詞 last night（昨晚）提示為過去時間，因此動詞需用過去式 watched。"
-      },
-      {
-        id: "A2-G-004",
-        level: "A2",
-        skill: "grammar",
-        tags: ["比較級"],
-        question: "Today is much _____ than yesterday, so you should wear a coat.",
-        options: { A: "cold", B: "colder", C: "coldest", D: "the coldest" },
-        answer: "B",
-        explanation: "句中有 than（比…），表示兩天之間的比較，應使用形容詞比較級 colder。"
-      },
-      {
-        id: "A2-G-005",
-        level: "A2",
-        skill: "grammar",
-        tags: ["未來式"],
-        question: "She _____ visit her grandparents in Tainan next weekend.",
-        options: { A: "is going to", B: "went to", C: "was going", D: "has been" },
-        answer: "A",
-        explanation: "句尾 next weekend（下週末）表示未來計畫，be going to + 原形動詞用來表達計畫好的未來動作。"
-      },
-      {
-        id: "A2-G-006",
-        level: "A1",
-        skill: "grammar",
-        tags: ["可數/不可數"],
-        question: "How _____ sugar do you want in your coffee?",
-        options: { A: "many", B: "few", C: "much", D: "a lot" },
-        answer: "C",
-        explanation: "sugar（糖）為不可數名詞，詢問數量時應使用 How much。"
-      },
-      {
-        id: "A2-G-007",
-        level: "A2",
-        skill: "grammar",
-        tags: ["連接詞"],
-        question: "He stayed home today _____ he had a bad cold.",
-        options: { A: "but", B: "because", C: "or", D: "so" },
-        answer: "B",
-        explanation: "前後句為因果關係，「因為」他重感冒所以待在家，應選 because。"
-      },
-      {
-        id: "A2-G-008",
-        level: "A2",
-        skill: "grammar",
-        tags: ["助動詞"],
-        question: "You _____ run in the library. Please walk quietly.",
-        options: { A: "mustn't", B: "don't", C: "need", D: "can" },
-        answer: "A",
-        explanation: "圖書館內「禁止」奔跑，mustn't 表示強烈禁止或規定不允許。"
-      },
+    const KEYS = {
+      bank: "en_a2_trainer_bank_v3",
+      state: "en_a2_trainer_state_v3"
+    };
 
-      // Vocabulary (字彙) - 7 題
-      {
-        id: "A2-V-001",
-        level: "A2",
-        skill: "vocabulary",
-        tags: ["片語動詞", "日常"],
-        question: "Please remember to _____ the lights before you leave the room.",
-        options: { A: "turn off", B: "put on", C: "look for", D: "take up" },
-        answer: "A",
-        explanation: "turn off 表示「關掉（電器、燈光）」。put on 是穿上；look for 是尋找；take up 是開始從事。"
-      },
-      {
-        id: "A2-V-002",
-        level: "A1",
-        skill: "vocabulary",
-        tags: ["天氣"],
-        question: "The weather forecast says it will be _____ tomorrow, so bring an umbrella.",
-        options: { A: "rainy", B: "sunny", C: "windy", D: "dry" },
-        answer: "A",
-        explanation: "後半句提到要帶雨傘（bring an umbrella），故明天應該會「下雨的（rainy）」。"
-      },
-      {
-        id: "A2-V-003",
-        level: "A2",
-        skill: "vocabulary",
-        tags: ["交通"],
-        question: "We need to buy a train _____ before we get on the platform.",
-        options: { A: "menu", B: "ticket", C: "recipe", D: "postcard" },
-        answer: "B",
-        explanation: "進入月台前需要買的是火車「票（ticket）」。"
-      },
-      {
-        id: "A2-V-004",
-        level: "A2",
-        skill: "vocabulary",
-        tags: ["購物", "形容詞"],
-        question: "This jacket is too _____. Do you have a cheaper one?",
-        options: { A: "light", B: "expensive", C: "delicious", D: "friendly" },
-        answer: "B",
-        explanation: "後半句問有沒有更便宜的（cheaper），表示這件外套太「貴（expensive）」。"
-      },
-      {
-        id: "A2-V-005",
-        level: "A2",
-        skill: "vocabulary",
-        tags: ["健康"],
-        question: "Tom feels sick and has a high _____. He should see a doctor.",
-        options: { A: "fever", B: "hobby", C: "bridge", D: "price" },
-        answer: "A",
-        explanation: "has a high fever 是固定搭配，意為「發高燒」。"
-      },
-      {
-        id: "A2-V-006",
-        level: "A1",
-        skill: "vocabulary",
-        tags: ["家庭與日常"],
-        question: "Could you please _____ me a favor and open the window?",
-        options: { A: "make", B: "do", C: "take", D: "have" },
-        answer: "B",
-        explanation: "do someone a favor 為固定片語，意為「幫某人一個忙」。"
-      },
-      {
-        id: "A2-V-007",
-        level: "A2",
-        skill: "vocabulary",
-        tags: ["飲食"],
-        question: "The soup tastes a little bland. Could you pass me the _____?",
-        options: { A: "salt", B: "fork", C: "napkin", D: "plate" },
-        answer: "A",
-        explanation: "bland 意為「味道清淡的」，因此需要遞「鹽（salt）」來調味。"
-      },
-
-      // Dialogue (情境應答) - 5 題
-      {
-        id: "A2-D-001",
-        level: "A2",
-        skill: "dialogue",
-        tags: ["道歉回應"],
-        question: "A: I'm really sorry I'm late.\nB: _____. We just started.",
-        options: { A: "You're welcome", B: "Good luck", C: "Never mind", D: "Here you are" },
-        answer: "C",
-        explanation: "對方道歉時，若不介意可回應 Never mind.（沒關係），且後面補充「我們才剛開始」。"
-      },
-      {
-        id: "A2-D-002",
-        level: "A1",
-        skill: "dialogue",
-        tags: ["問路"],
-        question: "A: Excuse me, how can I get to the post office?\nB: _____",
-        options: {
-          A: "It opens at nine o'clock.",
-          B: "Go straight and turn left at the corner.",
-          C: "I sent a letter yesterday.",
-          D: "Yes, I like the post office."
-        },
-        answer: "B",
-        explanation: "對方詢問如何前往郵局，應回答路線指引：直走並在轉角左轉。"
-      },
-      {
-        id: "A2-D-003",
-        level: "A2",
-        skill: "dialogue",
-        tags: ["餐廳點餐"],
-        question: "Waiter: Are you ready to order?\nCustomer: _____",
-        options: {
-          A: "Yes, I'd like a cheeseburger and iced tea.",
-          B: "It's on the second floor.",
-          C: "No, I don't know her name.",
-          D: "Thank you for the gift."
-        },
-        answer: "A",
-        explanation: "服務生問是否準備好點餐，自然回應為點選餐點內容（I'd like...）。"
-      },
-      {
-        id: "A2-D-004",
-        level: "A2",
-        skill: "dialogue",
-        tags: ["邀約回應"],
-        question: "A: Would you like to go hiking with us this Sunday?\nB: _____, I have to study for an exam.",
-        options: {
-          A: "Sure, let's go",
-          B: "I'm afraid not",
-          C: "Me too",
-          D: "Sounds great"
-        },
-        answer: "B",
-        explanation: "後半句說明必須準備考試，代表婉拒邀約，應用 I'm afraid not.（恐怕不行）。"
-      },
-      {
-        id: "A2-D-005",
-        level: "A1",
-        skill: "dialogue",
-        tags: ["電話用語"],
-        question: "A: Hello, may I speak to Kevin, please?\nB: _____",
-        options: {
-          A: "Hold on a moment, please.",
-          B: "I'm going to bed now.",
-          C: "It's very expensive.",
-          D: "Nice to meet you, Kevin."
-        },
-        answer: "A",
-        explanation: "電話中找人時，請對方稍等的常用語是 Hold on a moment, please."
-      },
-
-      // Reading (閱讀測驗) - 10 題（4 篇實用短文）
-      // 短文 1：社區圖書館公告（2 題）
-      {
-        id: "A2-R-001",
-        level: "A1",
-        skill: "reading",
-        tags: ["公告", "圖書館"],
-        passageTitle: "Greenwood Community Library Notice",
-        passage: "Opening Hours: Tuesday to Sunday, 9:00 a.m. – 8:00 p.m.\n(Closed on Mondays and national holidays.)\n\nBorrowing Rules:\n• Each member can borrow up to 5 books for 14 days.\n• Please return books on time.\n\nSpecial Event:\nThere will be an English Storytelling Hour for children this Saturday from 2:00 p.m. to 3:00 p.m. in Room 201. It is free for all families!",
-        question: "When is the Greenwood Community Library closed?",
-        options: {
-          A: "On Tuesdays",
-          B: "On Saturdays",
-          C: "On Mondays",
-          D: "Every afternoon"
-        },
-        answer: "C",
-        explanation: "公告第二行明確寫著 Closed on Mondays and national holidays.（週一與國定假日休館），故選 C。"
-      },
-      {
-        id: "A2-R-002",
-        level: "A2",
-        skill: "reading",
-        tags: ["公告", "圖書館"],
-        passageTitle: "Greenwood Community Library Notice",
-        passage: "Opening Hours: Tuesday to Sunday, 9:00 a.m. – 8:00 p.m.\n(Closed on Mondays and national holidays.)\n\nBorrowing Rules:\n• Each member can borrow up to 5 books for 14 days.\n• Please return books on time.\n\nSpecial Event:\nThere will be an English Storytelling Hour for children this Saturday from 2:00 p.m. to 3:00 p.m. in Room 201. It is free for all families!",
-        question: "What is true about the English Storytelling Hour?",
-        options: {
-          A: "It costs $100 per child.",
-          B: "It is held in Room 201 on Saturday afternoon.",
-          C: "It lasts for two hours.",
-          D: "Only library members can join."
-        },
-        answer: "B",
-        explanation: "活動資訊寫著 this Saturday from 2:00 p.m. to 3:00 p.m. in Room 201（週六下午在 201 教室舉行），且是免費（free）且開放所有家庭（all families），時間為 1 小時，故選 B。"
-      },
-
-      // 短文 2：朋友的 Email / 邀請函（3 題）
-      {
-        id: "A2-R-003",
-        level: "A2",
-        skill: "reading",
-        tags: ["Email", "邀請函"],
-        passageTitle: "Email: Weekend Picnic Invitation",
-        passage: "From: Amy <amy.lin@example.com>\nTo: David <david.chen@example.com>\nSubject: Picnic this Sunday!\n\nHi David,\n\nI'm planning a picnic at Riverside Park this Sunday morning. Would you like to join us? Let's meet at the south gate at 10:00 a.m. I will bring sandwiches and fruit. Could you bring some drinks and a big blanket?\n\nBy the way, my cousin Lisa is coming too. If it rains, we will meet at Sunny Cafe near the park instead.\n\nPlease reply by Friday night!\nBest,\nAmy",
-        question: "Where will Amy and David meet if the weather is good?",
-        options: {
-          A: "At Sunny Cafe",
-          B: "At Amy's house",
-          C: "At the south gate of Riverside Park",
-          D: "At the train station"
-        },
-        answer: "C",
-        explanation: "Email 提到 Let's meet at the south gate at 10:00 a.m.，地點是 Riverside Park 的南門（south gate）；只有在下雨時（If it rains）才會改到 Sunny Cafe。"
-      },
-      {
-        id: "A2-R-004",
-        level: "A2",
-        skill: "reading",
-        tags: ["Email", "邀請函"],
-        passageTitle: "Email: Weekend Picnic Invitation",
-        passage: "From: Amy <amy.lin@example.com>\nTo: David <david.chen@example.com>\nSubject: Picnic this Sunday!\n\nHi David,\n\nI'm planning a picnic at Riverside Park this Sunday morning. Would you like to join us? Let's meet at the south gate at 10:00 a.m. I will bring sandwiches and fruit. Could you bring some drinks and a big blanket?\n\nBy the way, my cousin Lisa is coming too. If it rains, we will meet at Sunny Cafe near the park instead.\n\nPlease reply by Friday night!\nBest,\nAmy",
-        question: "What does Amy ask David to bring?",
-        options: {
-          A: "Sandwiches and fruit",
-          B: "Drinks and a big blanket",
-          C: "An umbrella and chairs",
-          D: "Games for Lisa"
-        },
-        answer: "B",
-        explanation: "Amy 自己會帶三明治和水果（I will bring sandwiches and fruit.），她問 David：Could you bring some drinks and a big blanket?（可以帶一些飲料和大野餐墊嗎？），故選 B。"
-      },
-      {
-        id: "A2-R-005",
-        level: "A1",
-        skill: "reading",
-        tags: ["Email", "邀請函"],
-        passageTitle: "Email: Weekend Picnic Invitation",
-        passage: "From: Amy <amy.lin@example.com>\nTo: David <david.chen@example.com>\nSubject: Picnic this Sunday!\n\nHi David,\n\nI'm planning a picnic at Riverside Park this Sunday morning. Would you like to join us? Let's meet at the south gate at 10:00 a.m. I will bring sandwiches and fruit. Could you bring some drinks and a big blanket?\n\nBy the way, my cousin Lisa is coming too. If it rains, we will meet at Sunny Cafe near the park instead.\n\nPlease reply by Friday night!\nBest,\nAmy",
-        question: "When should David reply to Amy's email?",
-        options: {
-          A: "By Thursday morning",
-          B: "By Friday night",
-          C: "By Saturday afternoon",
-          D: "By Sunday morning"
-        },
-        answer: "B",
-        explanation: "信末清楚要求 Please reply by Friday night!（請在週五晚上前回覆），故選 B。"
-      },
-
-      // 短文 3：餐廳菜單／特價海報（2 題）
-      {
-        id: "A2-R-006",
-        level: "A1",
-        skill: "reading",
-        tags: ["菜單", "海報"],
-        passageTitle: "Happy Kitchen – Lunch Special Poster",
-        passage: "Open Daily: 11:00 a.m. – 9:00 p.m.\nLunch Special Time: Monday – Friday, 11:30 a.m. – 2:00 p.m.\n\n• Set A (Chicken Rice + Soup): NT$120\n• Set B (Beef Noodles + Iced Tea): NT$150\n• Set C (Vegetable Salad + Bread + Juice): NT$130\n\n* Add NT$30 to get a small cake.\n* Free Wi-Fi for all customers!",
-        question: "How much is Set B plus a small cake?",
-        options: {
-          A: "NT$120",
-          B: "NT$150",
-          C: "NT$160",
-          D: "NT$180"
-        },
-        answer: "D",
-        explanation: "Set B（牛肉麵＋冰紅茶）價格為 NT$150，加上 * Add NT$30 to get a small cake（加 30 元可獲得小蛋糕），150 + 30 = NT$180，故選 D。"
-      },
-      {
-        id: "A2-R-007",
-        level: "A2",
-        skill: "reading",
-        tags: ["菜單", "海報"],
-        passageTitle: "Happy Kitchen – Lunch Special Poster",
-        passage: "Open Daily: 11:00 a.m. – 9:00 p.m.\nLunch Special Time: Monday – Friday, 11:30 a.m. – 2:00 p.m.\n\n• Set A (Chicken Rice + Soup): NT$120\n• Set B (Beef Noodles + Iced Tea): NT$150\n• Set C (Vegetable Salad + Bread + Juice): NT$130\n\n* Add NT$30 to get a small cake.\n* Free Wi-Fi for all customers!",
-        question: "When can customers order the Lunch Special?",
-        options: {
-          A: "Every day from 11:00 a.m. to 9:00 p.m.",
-          B: "Weekends only, at 12:00 p.m.",
-          C: "Monday to Friday, from 11:30 a.m. to 2:00 p.m.",
-          D: "Monday to Friday, after 5:00 p.m."
-        },
-        answer: "C",
-        explanation: "海報第二行寫著 Lunch Special Time: Monday – Friday, 11:30 a.m. – 2:00 p.m.（週一至週五上午 11:30 到下午 2:00），故選 C。"
-      },
-
-      // 短文 4：旅遊與生活短故事（3 題）
-      {
-        id: "A2-R-008",
-        level: "A2",
-        skill: "reading",
-        tags: ["短故事", "旅遊"],
-        passageTitle: "A Rainy Trip to Tainan",
-        passage: "Last Saturday, Ben took the morning train from Taichung to Tainan to visit his friend, Mark. The weather was sunny when Ben left home, so he didn't bring an umbrella. However, when the train arrived in Tainan at 11:00 a.m., it started to rain heavily.\n\nMark met Ben at the station with two umbrellas. They wanted to walk around Anping Old Street, but because of the rain, they went to a famous beef soup shop first. After lunch, the sun came out again, so they finally visited the old street and took many happy photos.",
-        question: "Why didn't Ben bring an umbrella?",
-        options: {
-          A: "He lost his umbrella on the train.",
-          B: "It was sunny when he left Taichung.",
-          C: "He knew Mark had two umbrellas.",
-          D: "He wanted to buy a new one in Tainan."
-        },
-        answer: "B",
-        explanation: "第一段第二句明確說明 The weather was sunny when Ben left home, so he didn't bring an umbrella.（出門時天氣晴朗，所以他沒帶傘），故選 B。"
-      },
-      {
-        id: "A2-R-009",
-        level: "A2",
-        skill: "reading",
-        tags: ["短故事", "旅遊"],
-        passageTitle: "A Rainy Trip to Tainan",
-        passage: "Last Saturday, Ben took the morning train from Taichung to Tainan to visit his friend, Mark. The weather was sunny when Ben left home, so he didn't bring an umbrella. However, when the train arrived in Tainan at 11:00 a.m., it started to rain heavily.\n\nMark met Ben at the station with two umbrellas. They wanted to walk around Anping Old Street, but because of the rain, they went to a famous beef soup shop first. After lunch, the sun came out again, so they finally visited the old street and took many happy photos.",
-        question: "What did Ben and Mark do first after meeting at the station?",
-        options: {
-          A: "They walked around Anping Old Street.",
-          B: "They took photos in the rain.",
-          C: "They went to a beef soup shop.",
-          D: "They took a train back to Taichung."
-        },
-        answer: "C",
-        explanation: "第二段指出 because of the rain, they went to a famous beef soup shop first.（因為下雨，他們先去了一家知名的牛肉湯店），故選 C。"
-      },
-      {
-        id: "A2-R-010",
-        level: "A2",
-        skill: "reading",
-        tags: ["短故事", "旅遊"],
-        passageTitle: "A Rainy Trip to Tainan",
-        passage: "Last Saturday, Ben took the morning train from Taichung to Tainan to visit his friend, Mark. The weather was sunny when Ben left home, so he didn't bring an umbrella. However, when the train arrived in Tainan at 11:00 a.m., it started to rain heavily.\n\nMark met Ben at the station with two umbrellas. They wanted to walk around Anping Old Street, but because of the rain, they went to a famous beef soup shop first. After lunch, the sun came out again, so they finally visited the old street and took many happy photos.",
-        question: "How was the weather after lunch?",
-        options: {
-          A: "It became sunny.",
-          B: "It rained even more heavily.",
-          C: "It was very cold and snowy.",
-          D: "It stayed cloudy all day."
-        },
-        answer: "A",
-        explanation: "短文最後一句寫著 After lunch, the sun came out again（午餐後太陽又出來了），表示天氣放晴，故選 A。"
-      }
-    ];
-
-    const SKILL_LABELS = {
-      all: "全部",
+    const SKILL_LABEL = {
       grammar: "文法",
       vocabulary: "字彙",
-      dialogue: "情境應答",
+      dialogue: "情境會話",
       reading: "閱讀測驗"
     };
 
-    const STORAGE_KEY_BANK = "en_a2_trainer_bank_v2";
-    const STORAGE_KEY_STATE = "en_a2_trainer_state_v1";
+    // 內建 30 題種子題庫
+    const SEED_BANK = [
+      { id: "A2-G-001", skill: "grammar", tags: ["present_simple"], question: "My brother usually _____ to work by MRT.", options: { A: "go", B: "goes", C: "going", D: "gone" }, answer: "B", explanation: "主詞 My brother 為第三人稱單數，加上頻率副詞 usually，用現在簡單式 goes。" },
+      { id: "A2-G-002", skill: "grammar", tags: ["preposition"], question: "I will meet you _____ the train station at 8:00 a.m.", options: { A: "on", B: "at", C: "in", D: "to" }, answer: "B", explanation: "特定地點（車站）使用介系詞 at。" },
+      { id: "A2-G-003", skill: "grammar", tags: ["past_simple"], question: "They _____ a great movie last night.", options: { A: "watch", B: "watches", C: "watched", D: "watching" }, answer: "C", explanation: "last night 表示過去時間，動詞需用過去式 watched。" },
+      { id: "A2-G-004", skill: "grammar", tags: ["future"], question: "We _____ visit our grandparents next Sunday.", options: { A: "will", B: "did", C: "are", D: "were" }, answer: "A", explanation: "next Sunday 表示未來時間，助動詞 will 後接原形動詞 visit。" },
+      { id: "A2-G-005", skill: "grammar", tags: ["comparative"], question: "This bag is _____ than the blue one.", options: { A: "heavy", B: "heavier", C: "heaviest", D: "more heavy" }, answer: "B", explanation: "句中有 than，表示兩者比較，heavy 去 y 加 ier 變成 heavier。" },
+      { id: "A2-G-006", skill: "grammar", tags: ["pronoun"], question: "Tom forgot _____ umbrella on the bus.", options: { A: "he", B: "him", C: "his", D: "himself" }, answer: "C", explanation: "名詞 umbrella 前面需要所有格 his。" },
+      { id: "A2-G-007", skill: "grammar", tags: ["present_continuous"], question: "Look! The children _____ in the park.", options: { A: "play", B: "plays", C: "played", D: "are playing" }, answer: "D", explanation: "Look! 提示動作正在發生，使用現在進行式 are playing。" },
+      { id: "A2-G-008", skill: "grammar", tags: ["modal"], question: "You _____ wear a helmet when you ride a scooter.", options: { A: "must", B: "are", C: "does", D: "have" }, answer: "A", explanation: "表示規定或義務「必須」用情態助動詞 must，後接原形動詞。" },
 
-    // ==============================
-    // 2. 狀態管理與 localStorage
-    // ==============================
-    let bank = [];
-    let state = {
-      answeredCount: 0,
+      { id: "A2-V-001", skill: "vocabulary", tags: ["daily_life"], question: "Please remember to _____ the lights before you leave the room.", options: { A: "turn off", B: "put on", C: "look for", D: "take up" }, answer: "A", explanation: "turn off the lights 表示「關燈」。" },
+      { id: "A2-V-002", skill: "vocabulary", tags: ["weather"], question: "The weather report says it will be _____ tomorrow, so bring an umbrella.", options: { A: "rainy", B: "sunny", C: "hungry", D: "quiet" }, answer: "A", explanation: "後面說「帶傘」，所以天氣是 rainy（下雨的）。" },
+      { id: "A2-V-003", skill: "vocabulary", tags: ["food"], question: "I am very _____. Can I have a glass of water?", options: { A: "sleepy", B: "thirsty", C: "busy", D: "angry" }, answer: "B", explanation: "想喝一杯水，表示 thirsty（口渴的）。" },
+      { id: "A2-V-004", skill: "vocabulary", tags: ["shopping"], question: "This jacket is too _____. Do you have a smaller size?", options: { A: "large", B: "cheap", C: "sweet", D: "early" }, answer: "A", explanation: "詢問有沒有小一點的尺寸，表示這件太大（large）。" },
+      { id: "A2-V-005", skill: "vocabulary", tags: ["travel"], question: "Remember to bring your _____ before going to the airport.", options: { A: "passport", B: "pillow", C: "spoon", D: "ruler" }, answer: "A", explanation: "去機場出國需要攜帶 passport（護照）。" },
+      { id: "A2-V-006", skill: "vocabulary", tags: ["health"], question: "Mary has a _____. She should see a dentist.", options: { A: "toothache", B: "homework", C: "weekend", D: "ticket" }, answer: "A", explanation: "去看牙醫（dentist），表示她有 toothache（牙痛）。" },
+      { id: "A2-V-007", skill: "vocabulary", tags: ["place"], question: "You can borrow books from the _____.", options: { A: "library", B: "bakery", C: "kitchen", D: "garage" }, answer: "A", explanation: "可以借書的地方是 library（圖書館）。" },
+
+      { id: "A2-D-001", skill: "dialogue", tags: ["apology"], question: "A: I'm sorry I'm late.\nB: _____. We just started.", options: { A: "Good job", B: "Thank you", C: "You're welcome", D: "Never mind" }, answer: "D", explanation: "對方道歉遲到，回應「沒關係」用 Never mind。" },
+      { id: "A2-D-002", skill: "dialogue", tags: ["request"], question: "A: Excuse me, how much is this T-shirt?\nB: _____.", options: { A: "It's NT$350", B: "I'm fine, thanks", C: "It's on the chair", D: "See you tomorrow" }, answer: "A", explanation: "how much 詢問價格，回答金額 It's NT$350。" },
+      { id: "A2-D-003", skill: "dialogue", tags: ["direction"], question: "A: Where is the post office?\nB: _____.", options: { A: "Yes, I like it", B: "It's next to the bank", C: "At seven o'clock", D: "Because it's hot" }, answer: "B", explanation: "Where 詢問地點，回答位置 It's next to the bank。" },
+      { id: "A2-D-004", skill: "dialogue", tags: ["thanks"], question: "A: Thank you for helping me carry the box.\nB: _____.", options: { A: "I'm sorry", B: "Not at all", C: "Have fun", D: "Slow down" }, answer: "B", explanation: "回應感謝「不客氣」可用 Not at all 或 You're welcome。" },
+      { id: "A2-D-005", skill: "dialogue", tags: ["invitation"], question: "A: Would you like some coffee?\nB: _____.", options: { A: "Yes, please", B: "No, I didn't", C: "It's raining", D: "I go by bus" }, answer: "A", explanation: "禮貌接受對方招待可用 Yes, please。" },
+
+      // 閱讀測驗（4 篇共 10 題）
+      {
+        id: "A2-R-001", skill: "reading", tags: ["notice"],
+        passageTitle: "Community Library Notice",
+        passage: "Welcome to the Miaoli Community Library!\nOpening Hours:\nTuesday – Friday: 9:00 a.m. – 8:00 p.m.\nSaturday – Sunday: 9:00 a.m. – 5:00 p.m.\nClosed on Mondays and national holidays.\nPlease keep your phone on silent mode inside.",
+        question: "When is the library closed?",
+        options: { A: "On Tuesdays", B: "On Fridays", C: "On Mondays", D: "On Sundays" },
+        answer: "C", explanation: "公告寫明 Closed on Mondays and national holidays（週一與國定假日休館）。"
+      },
+      {
+        id: "A2-R-002", skill: "reading", tags: ["notice"],
+        passageTitle: "Community Library Notice",
+        passage: "Welcome to the Miaoli Community Library!\nOpening Hours:\nTuesday – Friday: 9:00 a.m. – 8:00 p.m.\nSaturday – Sunday: 9:00 a.m. – 5:00 p.m.\nClosed on Mondays and national holidays.\nPlease keep your phone on silent mode inside.",
+        question: "What time does the library close on Saturday?",
+        options: { A: "At 5:00 p.m.", B: "At 8:00 p.m.", C: "At 9:00 a.m.", D: "At 10:00 p.m." },
+        answer: "A", explanation: "週六日（Saturday – Sunday）開放到 5:00 p.m.。"
+      },
+      {
+        id: "A2-R-003", skill: "reading", tags: ["email"],
+        passageTitle: "Email: Picnic This Saturday",
+        passage: "Hi Amy,\nWe are going to have a picnic at the riverside park this Saturday at 11:00 a.m. Kevin will bring sandwiches, and I will bring some juice and apples. Could you bring a big blanket? Please call me if it rains.\nBest,\nBen",
+        question: "Where will they have the picnic?",
+        options: { A: "At Amy's house", B: "At the riverside park", C: "In a restaurant", D: "At school" },
+        answer: "B", explanation: "信件第一句提到 at the riverside park。"
+      },
+      {
+        id: "A2-R-004", skill: "reading", tags: ["email"],
+        passageTitle: "Email: Picnic This Saturday",
+        passage: "Hi Amy,\nWe are going to have a picnic at the riverside park this Saturday at 11:00 a.m. Kevin will bring sandwiches, and I will bring some juice and apples. Could you bring a big blanket? Please call me if it rains.\nBest,\nBen",
+        question: "What will Kevin bring?",
+        options: { A: "Juice", B: "Apples", C: "A blanket", D: "Sandwiches" },
+        answer: "D", explanation: "文中寫道 Kevin will bring sandwiches。"
+      },
+      {
+        id: "A2-R-005", skill: "reading", tags: ["email"],
+        passageTitle: "Email: Picnic This Saturday",
+        passage: "Hi Amy,\nWe are going to have a picnic at the riverside park this Saturday at 11:00 a.m. Kevin will bring sandwiches, and I will bring some juice and apples. Could you bring a big blanket? Please call me if it rains.\nBest,\nBen",
+        question: "What does Ben ask Amy to bring?",
+        options: { A: "Some juice", B: "A big blanket", C: "An umbrella", D: "Apples" },
+        answer: "B", explanation: "Ben 問 Amy：Could you bring a big blanket?（大野餐墊）。"
+      },
+      {
+        id: "A2-R-006", skill: "reading", tags: ["menu"],
+        passageTitle: "Sunny Cafe Lunch Special",
+        passage: "Lunch Time: 11:30 a.m. – 2:00 p.m.\nSet A: Chicken Noodles + Green Tea — NT$120\nSet B: Beef Rice + Soup — NT$150\nSet C: Vegetable Salad + Coffee — NT$110\nFree cookie for students with a student ID!",
+        question: "How much is Set B?",
+        options: { A: "NT$110", B: "NT$120", C: "NT$150", D: "NT$200" },
+        answer: "C", explanation: "菜單顯示 Set B 價格為 NT$150。"
+      },
+      {
+        id: "A2-R-007", skill: "reading", tags: ["menu"],
+        passageTitle: "Sunny Cafe Lunch Special",
+        passage: "Lunch Time: 11:30 a.m. – 2:00 p.m.\nSet A: Chicken Noodles + Green Tea — NT$120\nSet B: Beef Rice + Soup — NT$150\nSet C: Vegetable Salad + Coffee — NT$110\nFree cookie for students with a student ID!",
+        question: "Who can get a free cookie?",
+        options: { A: "Teachers", B: "Students with a student ID", C: "People over 65", D: "Everyone after 2:00 p.m." },
+        answer: "B", explanation: "最後一行寫著 Free cookie for students with a student ID!"
+      },
+      {
+        id: "A2-R-008", skill: "reading", tags: ["story"],
+        passageTitle: "A Rainy Trip to Tainan",
+        passage: "Last weekend, Lisa went to Tainan by train. On Saturday morning, it started to rain heavily, so she could not ride a bike around the city. Instead, she visited a museum and tried local beef soup. Although the weather was bad, she still had a wonderful time.",
+        question: "How did Lisa go to Tainan?",
+        options: { A: "By bus", B: "By car", C: "By train", D: "By bike" },
+        answer: "C", explanation: "文章第一句提到 went to Tainan by train。"
+      },
+      {
+        id: "A2-R-009", skill: "reading", tags: ["story"],
+        passageTitle: "A Rainy Trip to Tainan",
+        passage: "Last weekend, Lisa went to Tainan by train. On Saturday morning, it started to rain heavily, so she could not ride a bike around the city. Instead, she visited a museum and tried local beef soup. Although the weather was bad, she still had a wonderful time.",
+        question: "Why didn't Lisa ride a bike?",
+        options: { A: "She was tired.", B: "It rained heavily.", C: "She lost her bike.", D: "The museum was closed." },
+        answer: "B", explanation: "文中說 it started to rain heavily, so she could not ride a bike。"
+      },
+      {
+        id: "A2-R-010", skill: "reading", tags: ["story"],
+        passageTitle: "A Rainy Trip to Tainan",
+        passage: "Last weekend, Lisa went to Tainan by train. On Saturday morning, it started to rain heavily, so she could not ride a bike around the city. Instead, she visited a museum and tried local beef soup. Although the weather was bad, she still had a wonderful time.",
+        question: "How did Lisa feel about the trip?",
+        options: { A: "Angry", B: "Bored", C: "Scared", D: "Happy" },
+        answer: "D", explanation: "最後一句 she still had a wonderful time 表示她玩得很開心。"
+      }
+    ];
+
+    // 智慧模板自動出題引擎（離線無限擴充）
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
+
+    const TEMPLATES = [
+      // 1. 第三人稱單數現在簡單式
+      () => {
+        const subjects = [
+          { s: "My sister", p: "she" }, { s: "David", p: "he" }, { s: "Our teacher", p: "he/she" },
+          { s: "John", p: "he" }, { s: "Linda", p: "she" }, { s: "The doctor", p: "he/she" }
+        ];
+        const verbs = [
+          { base: "walk", third: "walks", past: "walked", ing: "walking", obj: "to the park" },
+          { base: "drink", third: "drinks", past: "drank", ing: "drinking", obj: "milk every morning" },
+          { base: "read", third: "reads", past: "read", ing: "reading", obj: "the newspaper after dinner" },
+          { base: "clean", third: "cleans", past: "cleaned", ing: "cleaning", obj: "the kitchen on Sundays" },
+          { base: "wash", third: "washes", past: "washed", ing: "washing", obj: "the car every weekend" },
+          { base: "watch", third: "watches", past: "watched", ing: "watching", obj: "TV at night" }
+        ];
+        const freq = pick(["usually", "always", "often"]);
+        const subj = pick(subjects);
+        const v = pick(verbs);
+        return buildQ(
+          "grammar", ["present_simple", "auto"],
+          `${subj.s} ${freq} _____ ${v.obj}.`,
+          v.third, [v.base, v.past, v.ing],
+          `主詞「${subj.s}」為第三人稱單數，且搭配頻率副詞 ${freq}，動詞需用現在簡單式 ${v.third}。`
+        );
+      },
+      // 2. 過去簡單式
+      () => {
+        const subj = pick(["We", "They", "I", "Amy", "Kevin", "My parents"]);
+        const time = pick(["yesterday", "last night", "two days ago", "last weekend"]);
+        const verbs = [
+          { base: "visit", third: "visits", past: "visited", ing: "visiting", obj: "a night market" },
+          { base: "buy", third: "buys", past: "bought", ing: "buying", obj: "some fresh fruit" },
+          { base: "cook", third: "cooks", past: "cooked", ing: "cooking", obj: "dinner at home" },
+          { base: "study", third: "studies", past: "studied", ing: "studying", obj: "English in the library" },
+          { base: "finish", third: "finishes", past: "finished", ing: "finishing", obj: "the project" },
+          { base: "call", third: "calls", past: "called", ing: "calling", obj: "his friend" }
+        ];
+        const v = pick(verbs);
+        return buildQ(
+          "grammar", ["past_simple", "auto"],
+          `${subj} _____ ${v.obj} ${time}.`,
+          v.past, [v.base, v.third, v.ing],
+          `時間副詞 ${time} 表示過去發生的動作，動詞需用過去式 ${v.past}。`
+        );
+      },
+      // 3. 介系詞 (in / on / at)
+      () => {
+        const items = [
+          { q: "The meeting starts _____ 9:30 a.m.", ans: "at", wrong: ["in", "on", "to"], exp: "具體的「時間點」（幾點幾分）用介系詞 at。" },
+          { q: "My birthday is _____ May.", ans: "in", wrong: ["on", "at", "by"], exp: "「月份」前面用介系詞 in。" },
+          { q: "We have a math test _____ Monday.", ans: "on", wrong: ["in", "at", "for"], exp: "特定「星期幾」或日期前面用介系詞 on。" },
+          { q: "The cat is sleeping _____ the box.", ans: "in", wrong: ["at", "to", "with"], exp: "在箱子「裡面」用介系詞 in。" },
+          { q: "Please wait for me _____ the bus stop.", ans: "at", wrong: ["in", "on", "from"], exp: "特定小地點（公車站）用介系詞 at。" },
+          { q: "There is a nice photo _____ the wall.", ans: "on", wrong: ["at", "in", "of"], exp: "貼或掛在牆「表面」上用介系詞 on。" }
+        ];
+        const it = pick(items);
+        return buildQ("grammar", ["preposition", "auto"], it.q, it.ans, it.wrong, it.exp);
+      },
+      // 4. 生活字彙搭配
+      () => {
+        const items = [
+          { q: "It's very cold outside. Please put on your _____.", ans: "coat", wrong: ["spoon", "notebook", "clock"], exp: "外面很冷，需要穿上外套（coat）。" },
+          { q: "I need to buy some bread at the _____.", ans: "bakery", wrong: ["hospital", "bank", "post office"], exp: "買麵包要去麵包店（bakery）。" },
+          { q: "My dad drives to work in his new _____.", ans: "car", wrong: ["chair", "umbrella", "shoe"], exp: "開車上班使用交通工具 car。" },
+          { q: "Please wash your _____ before eating dinner.", ans: "hands", wrong: ["books", "shoes", "windows"], exp: "吃飯前要洗手（hands）。" },
+          { q: "She is writing a letter with a blue _____.", ans: "pen", wrong: ["cup", "banana", "hat"], exp: "寫信的工具是筆（pen）。" },
+          { q: "Open the _____, please. It is too dark in here.", ans: "window", wrong: ["soup", "jacket", "ticket"], exp: "房間太暗，打開窗戶（window）讓光進來。" }
+        ];
+        const it = pick(items);
+        return buildQ("vocabulary", ["daily_life", "auto"], it.q, it.ans, it.wrong, it.exp);
+      },
+      // 5. 情境應答
+      () => {
+        const items = [
+          { q: "A: How do you go to school?\nB: _____.", ans: "By bus", wrong: ["Yes, I do", "It's blue", "At noon"], exp: "How 詢問交通方式，回答 By bus。" },
+          { q: "A: What time is it now?\nB: _____.", ans: "It's three o'clock", wrong: ["It's sunny", "On Friday", "In Taipei"], exp: "What time 詢問時間，回答 It's three o'clock。" },
+          { q: "A: Have a nice weekend!\nB: _____.", ans: "Thank you. You too", wrong: ["I'm sorry", "Here you are", "No, I can't"], exp: "對方祝你週末愉快，禮貌回覆「謝謝，你也是」。" },
+          { q: "A: Can you help me with this bag?\nB: _____.", ans: "Sure, no problem", wrong: ["It's NT$50", "I went home", "Yes, it is"], exp: "對方請求幫忙，答應時可說 Sure, no problem。" }
+        ];
+        const it = pick(items);
+        return buildQ("dialogue", ["response", "auto"], it.q, it.ans, it.wrong, it.exp);
+      },
+      // 6. 形容詞比較級
+      () => {
+        const pairs = [
+          { adj: "tall", comp: "taller", sup: "tallest", more: "more tall", a: "Mike", b: "his brother" },
+          { adj: "fast", comp: "faster", sup: "fastest", more: "more fast", a: "A train", b: "a bike" },
+          { adj: "cheap", comp: "cheaper", sup: "cheapest", more: "more cheap", a: "This pen", b: "that watch" },
+          { adj: "cold", comp: "colder", sup: "coldest", more: "more cold", a: "Today", b: "yesterday" },
+          { adj: "big", comp: "bigger", sup: "biggest", more: "more big", a: "Taipei", b: "Miaoli" }
+        ];
+        const p = pick(pairs);
+        return buildQ(
+          "grammar", ["comparative", "auto"],
+          `${p.a} is _____ than ${p.b}.`,
+          p.comp, [p.adj, p.sup, p.more],
+          `句中有 than，代表兩者比較，需使用比較級 ${p.comp}。`
+        );
+      }
+    ];
+
+    function buildQ(skill, tags, question, correctText, wrongTexts, explanation) {
+      const choices = shuffle([correctText, ...wrongTexts]);
+      const letters = ["A", "B", "C", "D"];
+      const options = {};
+      let answer = "A";
+      choices.forEach((c, idx) => {
+        options[letters[idx]] = c;
+        if (c === correctText) answer = letters[idx];
+      });
+      return {
+        id: `AUTO-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+        skill,
+        tags,
+        question,
+        options,
+        answer,
+        explanation
+      };
+    }
+
+    // 狀態載入
+    let bank = JSON.parse(localStorage.getItem(KEYS.bank) || "null") || [...SEED_BANK];
+    let state = JSON.parse(localStorage.getItem(KEYS.state) || "null") || {
+      seen: [],
+      wrong: [],
       correctCount: 0,
-      streak: 0,
-      seenIdsByScope: {}, // { "normal:all": [...], "wrong": [...] }
-      wrongIds: []
+      totalAnswered: 0
     };
+    let currentFilter = "all";
+    let currentQ = null;
+    let answered = false;
 
-    let currentMode = "normal"; // "normal" | "wrong"
-    let currentSkill = "all";   // "all" | "grammar" | "vocabulary" | "dialogue" | "reading"
-    let currentQuestion = null;
-    let isAnswered = false;
-    let pendingConfirmAction = null;
+    const $ = (id) => document.getElementById(id);
 
-    function loadData() {
-      try {
-        const savedBank = JSON.parse(localStorage.getItem(STORAGE_KEY_BANK));
-        bank = Array.isArray(savedBank) && savedBank.length > 0 ? savedBank : [...DEFAULT_BANK];
-      } catch {
-        bank = [...DEFAULT_BANK];
-      }
-
-      try {
-        const savedState = JSON.parse(localStorage.getItem(STORAGE_KEY_STATE));
-        if (savedState && typeof savedState === "object") {
-          state = {
-            answeredCount: Number(savedState.answeredCount) || 0,
-            correctCount: Number(savedState.correctCount) || 0,
-            streak: Number(savedState.streak) || 0,
-            seenIdsByScope: savedState.seenIdsByScope || {},
-            wrongIds: Array.isArray(savedState.wrongIds) ? savedState.wrongIds : []
-          };
-        }
-      } catch {
-        // 忽略解析錯誤，使用預設狀態
-      }
+    function saveAll() {
+      localStorage.setItem(KEYS.bank, JSON.stringify(bank));
+      localStorage.setItem(KEYS.state, JSON.stringify(state));
     }
 
-    function saveBank() {
-      localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bank));
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
-    }
-
-    function getScopeKey() {
-      return currentMode === "wrong" ? "wrong" : `normal:${currentSkill}`;
-    }
-
-    function getPool() {
-      if (currentMode === "wrong") {
-        const wrongSet = new Set(state.wrongIds);
-        return bank.filter(q => wrongSet.has(q.id));
-      }
-      if (currentSkill === "all") return bank;
-      return bank.filter(q => q.skill === currentSkill);
-    }
-
-    // ==============================
-    // 3. UI 元件參照
-    // ==============================
-    const el = {
-      statAnswered: document.getElementById("statAnswered"),
-      statAccuracy: document.getElementById("statAccuracy"),
-      statStreak: document.getElementById("statStreak"),
-      statWrongCount: document.getElementById("statWrongCount"),
-      wrongTabBadge: document.getElementById("wrongTabBadge"),
-      modeNormalBtn: document.getElementById("modeNormalBtn"),
-      modeWrongBtn: document.getElementById("modeWrongBtn"),
-      skillFilterGroup: document.getElementById("skillFilterGroup"),
-      roundProgressBar: document.getElementById("roundProgressBar"),
-      roundProgressText: document.getElementById("roundProgressText"),
-      emptyState: document.getElementById("emptyState"),
-      emptyStateTitle: document.getElementById("emptyStateTitle"),
-      emptyStateDesc: document.getElementById("emptyStateDesc"),
-      backToNormalBtn: document.getElementById("backToNormalBtn"),
-      questionArea: document.getElementById("questionArea"),
-      qLevelBadge: document.getElementById("qLevelBadge"),
-      qSkillBadge: document.getElementById("qSkillBadge"),
-      qIdText: document.getElementById("qIdText"),
-      qTags: document.getElementById("qTags"),
-      passageCard: document.getElementById("passageCard"),
-      passageTitle: document.getElementById("passageTitle"),
-      passageContent: document.getElementById("passageContent"),
-      questionText: document.getElementById("questionText"),
-      optionsContainer: document.getElementById("optionsContainer"),
-      feedbackBox: document.getElementById("feedbackBox"),
-      feedbackTitle: document.getElementById("feedbackTitle"),
-      feedbackExplain: document.getElementById("feedbackExplain"),
-      nextBtn: document.getElementById("nextBtn"),
-      // Modal & Controls
-      toggleManageBtn: document.getElementById("toggleManageBtn"),
-      closeManageBtn: document.getElementById("closeManageBtn"),
-      manageModal: document.getElementById("manageModal"),
-      modalTotalCount: document.getElementById("modalTotalCount"),
-      modalWrongCount: document.getElementById("modalWrongCount"),
-      downloadBankBtn: document.getElementById("downloadBankBtn"),
-      downloadWrongBtn: document.getElementById("downloadWrongBtn"),
-      restoreDefaultBtn: document.getElementById("restoreDefaultBtn"),
-      jsonImportInput: document.getElementById("jsonImportInput"),
-      importJsonBtn: document.getElementById("importJsonBtn"),
-      importMessage: document.getElementById("importMessage"),
-      resetProgressBtn: document.getElementById("resetProgressBtn"),
-      confirmModal: document.getElementById("confirmModal"),
-      confirmTitle: document.getElementById("confirmTitle"),
-      confirmDesc: document.getElementById("confirmDesc"),
-      confirmCancelBtn: document.getElementById("confirmCancelBtn"),
-      confirmOkBtn: document.getElementById("confirmOkBtn"),
-      toast: document.getElementById("toast")
-    };
-
-    // ==============================
-    // 4. 畫面更新與抽題邏輯
-    // ==============================
     function showToast(msg) {
-      el.toast.textContent = msg;
-      el.toast.classList.remove("opacity-0");
-      el.toast.classList.add("opacity-100");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        el.toast.classList.remove("opacity-100");
-        el.toast.classList.add("opacity-0");
-      }, 2200);
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
     }
 
-    function updateStatsUI() {
-      const accuracy = state.answeredCount === 0
-        ? 0
-        : Math.round((state.correctCount / state.answeredCount) * 100);
-
-      el.statAnswered.textContent = `${state.answeredCount} / ${bank.length}`;
-      el.statAccuracy.textContent = `${accuracy}%`;
-      el.statStreak.textContent = `${state.streak}`;
-      el.statWrongCount.textContent = `${state.wrongIds.length}`;
-      el.wrongTabBadge.textContent = `${state.wrongIds.length}`;
-      el.modalTotalCount.textContent = `${bank.length}`;
-      el.modalWrongCount.textContent = `${state.wrongIds.length}`;
+    function generateNewBatch(count = 10) {
+      const existingTexts = new Set(bank.map(q => q.question.trim().toLowerCase()));
+      let added = 0;
+      let attempts = 0;
+      while (added < count && attempts < 120) {
+        attempts++;
+        const q = pick(TEMPLATES)();
+        const norm = q.question.trim().toLowerCase();
+        if (!existingTexts.has(norm)) {
+          existingTexts.add(norm);
+          bank.push(q);
+          added++;
+        }
+      }
+      saveAll();
+      updateStats();
+      showToast(added > 0 ? `已自動生成 ${added} 題全新題目加入題庫！` : "目前已無更多不重複的模板變化，可匯入 JSON 擴充。");
+      return added;
     }
 
-    function updateModeUI() {
-      const isNormal = currentMode === "normal";
-      el.modeNormalBtn.className = isNormal
-        ? "flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition sm:flex-none"
-        : "flex-1 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900 sm:flex-none";
-
-      el.modeWrongBtn.className = !isNormal
-        ? "flex-1 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-rose-700 shadow-sm transition sm:flex-none"
-        : "flex-1 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900 sm:flex-none";
-
-      el.skillFilterGroup.classList.toggle("opacity-40", !isNormal);
-      el.skillFilterGroup.classList.toggle("pointer-events-none", !isNormal);
-
-      document.querySelectorAll(".skill-btn").forEach(btn => {
-        const active = btn.dataset.skill === currentSkill;
-        btn.className = active
-          ? "skill-btn rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition sm:text-sm"
-          : "skill-btn rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200 sm:text-sm";
+    function getCandidates() {
+      if (currentFilter === "wrong") {
+        return bank.filter(q => state.wrong.includes(q.id));
+      }
+      return bank.filter(q => {
+        const matchSkill = currentFilter === "all" || q.skill === currentFilter;
+        return matchSkill && !state.seen.includes(q.id);
       });
     }
 
-    function updateProgressBar() {
-      const pool = getPool();
-      const scope = getScopeKey();
-      const seen = new Set(state.seenIdsByScope[scope] || []);
-      const validSeenCount = pool.filter(q => seen.has(q.id)).length;
-      const total = pool.length;
-      const pct = total === 0 ? 0 : Math.round((validSeenCount / total) * 100);
-      el.roundProgressBar.style.width = `${pct}%`;
-      el.roundProgressText.textContent = `本輪 ${validSeenCount} / ${total}`;
+    function updateStats() {
+      $("statTotal").textContent = bank.length;
+      $("statDone").textContent = state.totalAnswered;
+      const acc = state.totalAnswered > 0 ? Math.round((state.correctCount / state.totalAnswered) * 100) : 0;
+      $("statAcc").textContent = `${acc}%`;
+      $("statWrong").textContent = state.wrong.length;
+      $("qRemain").textContent = currentFilter === "wrong"
+        ? `錯題剩餘：${getCandidates().length}`
+        : `剩餘未刷：${getCandidates().length}`;
     }
 
-    function drawNextQuestion() {
-      const pool = getPool();
+    function loadNextQuestion() {
+      answered = false;
+      $("feedbackBox").className = "feedback";
+      let pool = getCandidates();
 
       if (pool.length === 0) {
-        currentQuestion = null;
-        el.questionArea.classList.add("hidden");
-        el.emptyState.classList.remove("hidden");
-        if (currentMode === "wrong") {
-          el.emptyStateTitle.textContent = "目前沒有錯題！";
-          el.emptyStateDesc.textContent = "太棒了，請繼續在一般刷題模式中練習更多題目。";
-        } else {
-          el.emptyStateTitle.textContent = "此分類暫無題目";
-          el.emptyStateDesc.textContent = "您可以切換其他分類，或在右上角「題庫管理」匯入新題目。";
+        if (currentFilter === "wrong") {
+          currentQ = null;
+          $("passageBox").style.display = "none";
+          $("questionText").textContent = "目前沒有錯題！表現很棒，請切換到其他分類繼續練習。";
+          $("optionsBox").innerHTML = "";
+          $("qSkill").textContent = "錯題重練";
+          $("qId").textContent = "-";
+          $("qTags").textContent = "-";
+          updateStats();
+          return;
         }
-        updateProgressBar();
-        return;
+        if ($("autoGenToggle").checked) {
+          const added = generateNewBatch(10);
+          pool = getCandidates();
+          if (added === 0 && pool.length === 0) {
+            state.seen = state.seen.filter(id => {
+              const item = bank.find(q => q.id === id);
+              return item && currentFilter !== "all" && item.skill !== currentFilter;
+            });
+            saveAll();
+            pool = getCandidates();
+            showToast("本分類題目已刷完，已重新洗牌開始新一輪！");
+          }
+        } else {
+          state.seen = [];
+          saveAll();
+          pool = getCandidates();
+          showToast("題庫已刷完，已重新開始！");
+        }
       }
 
-      el.emptyState.classList.add("hidden");
-      el.questionArea.classList.remove("hidden");
-
-      const scope = getScopeKey();
-      if (!state.seenIdsByScope[scope]) state.seenIdsByScope[scope] = [];
-      let seenSet = new Set(state.seenIdsByScope[scope]);
-
-      let candidates = pool.filter(q => !seenSet.has(q.id));
-      if (candidates.length === 0) {
-        // 本輪抽完，自動重置此範圍的不重複紀錄
-        state.seenIdsByScope[scope] = [];
-        seenSet = new Set();
-        candidates = pool;
-        if (pool.length > 1) showToast("本輪題目已完成，已自動重新洗牌！");
-      }
-
-      const nextQ = candidates[Math.floor(Math.random() * candidates.length)];
-      currentQuestion = nextQ;
-      isAnswered = false;
-      renderQuestion(nextQ);
-      updateProgressBar();
+      currentQ = pick(pool);
+      renderQuestion(currentQ);
+      updateStats();
     }
 
     function renderQuestion(q) {
-      el.qLevelBadge.textContent = q.level || "A2";
-      el.qSkillBadge.textContent = SKILL_LABELS[q.skill] || q.skill;
-      el.qIdText.textContent = q.id;
+      $("qSkill").textContent = SKILL_LABEL[q.skill] || q.skill;
+      $("qSkill").className = `badge ${q.skill}`;
+      $("qId").textContent = q.id;
+      $("qTags").textContent = (q.tags || []).join(", ");
 
-      el.qTags.innerHTML = "";
-      (q.tags || []).slice(0, 3).forEach(tag => {
-        const span = document.createElement("span");
-        span.className = "rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600";
-        span.textContent = `#${tag}`;
-        el.qTags.appendChild(span);
-      });
-
-      // 顯示或隱藏閱讀短文卡片
-      if (q.passage && q.passage.trim() !== "") {
-        el.passageCard.classList.remove("hidden");
-        el.passageTitle.textContent = q.passageTitle || "Reading Passage";
-        el.passageContent.innerHTML = escapeHtml(q.passage).replace(/\n/g, "<br />");
+      if (q.passage) {
+        $("passageBox").style.display = "block";
+        $("passageTitle").textContent = q.passageTitle || "Reading Passage";
+        $("passageContent").textContent = q.passage;
       } else {
-        el.passageCard.classList.add("hidden");
-        el.passageTitle.textContent = "";
-        el.passageContent.innerHTML = "";
+        $("passageBox").style.display = "none";
       }
 
-      el.questionText.innerHTML = escapeHtml(q.question).replace(/\n/g, "<br />");
-
-      el.optionsContainer.innerHTML = "";
-      ["A", "B", "C", "D"].forEach(key => {
-        if (!q.options || q.options[key] === undefined) return;
+      $("questionText").textContent = q.question;
+      const box = $("optionsBox");
+      box.innerHTML = "";
+      ["A", "B", "C", "D"].forEach(letter => {
+        if (!q.options[letter]) return;
         const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.option = key;
-        btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-left hover:border-indigo-300 hover:bg-indigo-50/40 focus:outline-none focus:ring-2 focus:ring-indigo-200";
-        btn.innerHTML = `
-          <span class="opt-key flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-sm font-bold text-slate-700">${key}</span>
-          <span class="text-sm font-medium text-slate-800 sm:text-base">${escapeHtml(q.options[key])}</span>
-        `;
-        btn.addEventListener("click", () => handleAnswer(key));
-        el.optionsContainer.appendChild(btn);
+        btn.className = "option-btn";
+        btn.dataset.letter = letter;
+        btn.innerHTML = `<span class="key">${letter}</span><span>${q.options[letter]}</span>`;
+        btn.addEventListener("click", () => handleAnswer(letter));
+        box.appendChild(btn);
       });
-
-      el.feedbackBox.classList.add("hidden");
-      el.nextBtn.disabled = true;
     }
 
-    function handleAnswer(selectedKey) {
-      if (!currentQuestion || isAnswered) return;
-      isAnswered = true;
+    function handleAnswer(letter) {
+      if (!currentQ || answered) return;
+      answered = true;
+      const isCorrect = letter === currentQ.answer;
 
-      const isCorrect = selectedKey === currentQuestion.answer;
-      state.answeredCount += 1;
+      state.totalAnswered++;
+      if (!state.seen.includes(currentQ.id)) state.seen.push(currentQ.id);
+
       if (isCorrect) {
-        state.correctCount += 1;
-        state.streak += 1;
-        // 錯題重練模式答對時，移出錯題本
-        if (currentMode === "wrong") {
-          state.wrongIds = state.wrongIds.filter(id => id !== currentQuestion.id);
-        }
+        state.correctCount++;
+        state.wrong = state.wrong.filter(id => id !== currentQ.id);
       } else {
-        state.streak = 0;
-        if (!state.wrongIds.includes(currentQuestion.id)) {
-          state.wrongIds.push(currentQuestion.id);
-        }
+        if (!state.wrong.includes(currentQ.id)) state.wrong.push(currentQ.id);
       }
+      saveAll();
+      updateStats();
 
-      const scope = getScopeKey();
-      if (!state.seenIdsByScope[scope]) state.seenIdsByScope[scope] = [];
-      if (!state.seenIdsByScope[scope].includes(currentQuestion.id)) {
-        state.seenIdsByScope[scope].push(currentQuestion.id);
-      }
-
-      saveState();
-      updateStatsUI();
-      updateProgressBar();
-
-      // 標示選項顏色
-      el.optionsContainer.querySelectorAll("button").forEach(btn => {
-        const key = btn.dataset.option;
+      document.querySelectorAll(".option-btn").forEach(btn => {
         btn.disabled = true;
-        const badge = btn.querySelector(".opt-key");
-
-        if (key === currentQuestion.answer) {
-          btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-emerald-500 bg-emerald-50 p-4 text-left";
-          badge.className = "opt-key flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white";
-        } else if (key === selectedKey && !isCorrect) {
-          btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border-2 border-rose-500 bg-rose-50 p-4 text-left";
-          badge.className = "opt-key flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-sm font-bold text-white";
-        } else {
-          btn.className = "option-btn flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left opacity-60";
-        }
+        const l = btn.dataset.letter;
+        if (l === currentQ.answer) btn.classList.add("correct");
+        else if (l === letter) btn.classList.add("wrong");
       });
 
-      // 顯示詳解
-      el.feedbackBox.classList.remove("hidden");
-      if (isCorrect) {
-        el.feedbackBox.className = "mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 fade-in sm:p-5";
-        el.feedbackTitle.className = "text-sm font-bold text-emerald-800 sm:text-base";
-        el.feedbackTitle.textContent = currentMode === "wrong"
-          ? "✓ 答對了！這題已從錯題本移除。"
-          : `✓ 答對了！目前連勝 ${state.streak} 題`;
-      } else {
-        el.feedbackBox.className = "mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 fade-in sm:p-5";
-        el.feedbackTitle.className = "text-sm font-bold text-rose-800 sm:text-base";
-        el.feedbackTitle.textContent = `✕ 答錯了，正確答案是 ${currentQuestion.answer}（已加入錯題本）`;
-      }
-      el.feedbackExplain.textContent = currentQuestion.explanation || "無詳解說明。";
-
-      el.nextBtn.disabled = false;
-      el.nextBtn.focus();
+      const fb = $("feedbackBox");
+      fb.className = `feedback show ${isCorrect ? "ok" : "bad"}`;
+      $("feedbackTitle").textContent = isCorrect
+        ? `✓ 答對了！答案是 ${currentQ.answer}`
+        : `✗ 答錯了，正確答案是 ${currentQ.answer}`;
+      $("feedbackExp").textContent = currentQ.explanation || "";
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function downloadJson(filename, data) {
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+    function downloadJSON(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = filename;
-      document.body.appendChild(a);
       a.click();
-      a.remove();
       URL.revokeObjectURL(url);
     }
 
-    function openConfirm(title, desc, onOk) {
-      el.confirmTitle.textContent = title;
-      el.confirmDesc.textContent = desc;
-      pendingConfirmAction = onOk;
-      el.confirmModal.classList.remove("hidden");
-      el.confirmModal.classList.add("flex");
-    }
-
-    function closeConfirm() {
-      el.confirmModal.classList.add("hidden");
-      el.confirmModal.classList.remove("flex");
-      pendingConfirmAction = null;
-    }
-
-    // ==============================
-    // 5. 事件綁定
-    // ==============================
-    el.modeNormalBtn.addEventListener("click", () => {
-      currentMode = "normal";
-      updateModeUI();
-      drawNextQuestion();
-    });
-
-    el.modeWrongBtn.addEventListener("click", () => {
-      currentMode = "wrong";
-      updateModeUI();
-      drawNextQuestion();
-    });
-
-    el.backToNormalBtn.addEventListener("click", () => {
-      currentMode = "normal";
-      updateModeUI();
-      drawNextQuestion();
-    });
-
-    document.querySelectorAll(".skill-btn").forEach(btn => {
+    // 事件綁定
+    document.querySelectorAll("#filterGroup button").forEach(btn => {
       btn.addEventListener("click", () => {
-        currentSkill = btn.dataset.skill;
-        updateModeUI();
-        drawNextQuestion();
+        document.querySelectorAll("#filterGroup button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        loadNextQuestion();
       });
     });
 
-    el.nextBtn.addEventListener("click", drawNextQuestion);
-
-    // 鍵盤快捷鍵：A/B/C/D 作答、Enter 下一題
-    document.addEventListener("keydown", (e) => {
-      const tag = e.target.tagName.toLowerCase();
-      if (tag === "textarea" || tag === "input") return;
-      if (!el.manageModal.classList.contains("hidden") || !el.confirmModal.classList.contains("hidden")) {
-        if (e.key === "Escape") {
-          el.manageModal.classList.add("hidden");
-          el.manageModal.classList.remove("flex");
-          closeConfirm();
-        }
-        return;
-      }
-
-      const key = e.key.toUpperCase();
-      if (["A", "B", "C", "D"].includes(key) && !isAnswered && currentQuestion) {
-        handleAnswer(key);
-      } else if (e.key === "Enter" && isAnswered) {
-        e.preventDefault();
-        drawNextQuestion();
-      }
+    $("btnNext").addEventListener("click", loadNextQuestion);
+    $("btnGenMore").addEventListener("click", () => {
+      generateNewBatch(10);
+      if (!currentQ) loadNextQuestion();
     });
 
-    // 題庫管理彈窗
-    el.toggleManageBtn.addEventListener("click", () => {
-      el.importMessage.textContent = "";
-      updateStatsUI();
-      el.manageModal.classList.remove("hidden");
-      el.manageModal.classList.add("flex");
+    $("btnResetProgress").addEventListener("click", () => {
+      if (!confirm("確定要重置作答紀錄與錯題本嗎？（題庫會保留）")) return;
+      state = { seen: [], wrong: [], correctCount: 0, totalAnswered: 0 };
+      saveAll();
+      loadNextQuestion();
+      showToast("已重置作答紀錄。");
     });
 
-    el.closeManageBtn.addEventListener("click", () => {
-      el.manageModal.classList.add("hidden");
-      el.manageModal.classList.remove("flex");
-    });
-
-    el.manageModal.addEventListener("click", (e) => {
-      if (e.target === el.manageModal) {
-        el.manageModal.classList.add("hidden");
-        el.manageModal.classList.remove("flex");
-      }
-    });
-
-    el.downloadBankBtn.addEventListener("click", () => {
-      downloadJson("english-a2-bank.json", bank);
-      showToast("已下載目前題庫 JSON");
-    });
-
-    el.downloadWrongBtn.addEventListener("click", () => {
-      const wrongSet = new Set(state.wrongIds);
-      const wrongQuestions = bank.filter(q => wrongSet.has(q.id));
-      downloadJson("english-a2-wrong-questions.json", wrongQuestions);
-      showToast(`已下載錯題本（共 ${wrongQuestions.length} 題）`);
-    });
-
-    el.restoreDefaultBtn.addEventListener("click", () => {
-      openConfirm(
-        "還原預設題庫？",
-        "將把題庫重設為內建的 30 題種子題目，自訂匯入的題目會被移除。",
-        () => {
-          bank = [...DEFAULT_BANK];
-          saveBank();
-          updateStatsUI();
-          drawNextQuestion();
-          showToast("已還原預設 30 題題庫");
-        }
-      );
-    });
-
-    el.importJsonBtn.addEventListener("click", () => {
-      const raw = el.jsonImportInput.value.trim();
-      if (!raw) {
-        el.importMessage.className = "text-xs font-medium text-rose-600";
-        el.importMessage.textContent = "請先貼上 JSON 陣列內容。";
-        return;
-      }
-
+    $("btnImport").addEventListener("click", () => {
       try {
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) {
-          throw new Error("最外層必須是 JSON 陣列 [ ... ]");
-        }
-
-        const existingIds = new Set(bank.map(q => q.id));
-        let added = 0;
-        let skipped = 0;
-
-        parsed.forEach(item => {
-          const valid =
-            item &&
-            typeof item.id === "string" &&
-            typeof item.question === "string" &&
-            item.options &&
-            ["A", "B", "C", "D"].includes(item.answer);
-
-          if (!valid || existingIds.has(item.id)) {
-            skipped += 1;
-            return;
+        const list = JSON.parse($("importArea").value.trim());
+        if (!Array.isArray(list)) throw new Error("格式必須是 JSON 陣列 []");
+        const ids = new Set(bank.map(q => q.id));
+        let count = 0;
+        list.forEach(item => {
+          if (item.id && item.question && item.options && item.answer && !ids.has(item.id)) {
+            bank.push(item);
+            ids.add(item.id);
+            count++;
           }
-
-          bank.push({
-            id: item.id,
-            level: item.level || "A2",
-            skill: ["grammar", "vocabulary", "dialogue", "reading"].includes(item.skill) ? item.skill : "grammar",
-            tags: Array.isArray(item.tags) ? item.tags : [],
-            passageTitle: typeof item.passageTitle === "string" ? item.passageTitle : "",
-            passage: typeof item.passage === "string" ? item.passage : "",
-            question: item.question,
-            options: item.options,
-            answer: item.answer,
-            explanation: item.explanation || "無詳解說明。"
-          });
-          existingIds.add(item.id);
-          added += 1;
         });
-
-        saveBank();
-        updateStatsUI();
-        updateProgressBar();
-        el.importMessage.className = "text-xs font-medium text-emerald-700";
-        el.importMessage.textContent = `匯入完成：新增 ${added} 題，跳過 ${skipped} 題（重複或格式不符）。`;
-        if (added > 0) {
-          el.jsonImportInput.value = "";
-          showToast(`成功新增 ${added} 題！`);
-        }
-      } catch (err) {
-        el.importMessage.className = "text-xs font-medium text-rose-600";
-        el.importMessage.textContent = `JSON 解析失敗：${err.message}`;
+        saveAll();
+        updateStats();
+        showToast(`成功匯入 ${count} 題新題目！`);
+      } catch (e) {
+        alert("匯入失敗：" + e.message);
       }
     });
 
-    // 清除進度確認
-    el.resetProgressBtn.addEventListener("click", () => {
-      openConfirm(
-        "確定要清除進度嗎？",
-        "這將重置您的得分、連勝、已作答紀錄與錯題本，但會保留自訂匯入的題庫。",
-        () => {
-          state = {
-            answeredCount: 0,
-            correctCount: 0,
-            streak: 0,
-            seenIdsByScope: {},
-            wrongIds: []
-          };
-          saveState();
-          updateStatsUI();
-          drawNextQuestion();
-          showToast("已清除所有作答進度");
-        }
-      );
+    $("btnExportBank").addEventListener("click", () => downloadJSON("english-a2-bank.json", bank));
+    $("btnExportWrong").addEventListener("click", () => {
+      const wrongList = bank.filter(q => state.wrong.includes(q.id));
+      downloadJSON("english-a2-wrong.json", wrongList);
     });
 
-    el.confirmCancelBtn.addEventListener("click", closeConfirm);
-    el.confirmOkBtn.addEventListener("click", () => {
-      if (typeof pendingConfirmAction === "function") pendingConfirmAction();
-      closeConfirm();
+    document.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+      const k = e.key.toUpperCase();
+      if (["A", "B", "C", "D"].includes(k) && !answered) {
+        handleAnswer(k);
+      } else if (e.key === "Enter") {
+        loadNextQuestion();
+      }
     });
 
-    // ==============================
-    // 6. 啟動應用
-    // ==============================
-    loadData();
-    updateStatsUI();
-    updateModeUI();
-    drawNextQuestion();
+    // 啟動
+    loadNextQuestion();
   </script>
 </body>
 </html>
