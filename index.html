@@ -97,6 +97,7 @@
           <button data-skill="grammar" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">文法</button>
           <button data-skill="vocabulary" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">字彙</button>
           <button data-skill="dialogue" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">情境應答</button>
+          <button data-skill="reading" type="button" class="skill-btn rounded-xl px-3 py-1.5 text-xs font-medium transition sm:text-sm">閱讀測驗</button>
         </div>
       </div>
 
@@ -132,6 +133,19 @@
             <span id="qIdText" class="text-xs font-mono text-slate-400">A2-G-001</span>
           </div>
           <div id="qTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 閱讀短文卡片（僅在含有 passage 欄位時顯示） -->
+        <div id="passageCard" class="mb-6 hidden rounded-2xl border border-slate-200 border-l-4 border-l-indigo-500 bg-slate-50/90 p-4 sm:p-5 fade-in">
+          <div class="mb-2.5 flex items-center gap-2">
+            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 text-xs font-bold text-indigo-700">
+              <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+            </span>
+            <h3 id="passageTitle" class="text-sm font-bold text-slate-800 sm:text-base"></h3>
+          </div>
+          <div id="passageContent" class="text-sm leading-7 text-slate-700 sm:text-[15px]"></div>
         </div>
 
         <h2 id="questionText" class="mb-6 text-lg font-semibold leading-relaxed text-slate-900 sm:text-xl">
@@ -185,7 +199,7 @@
             下載錯題本 JSON
           </button>
           <button id="restoreDefaultBtn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100">
-            還原預設 20 題
+            還原預設 30 題
           </button>
         </div>
 
@@ -193,18 +207,20 @@
         <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
           <label for="jsonImportInput" class="block text-sm font-semibold text-slate-800">貼上 JSON 陣列以擴充新題目</label>
           <p class="mt-0.5 text-xs text-slate-500">
-            會自動跳過重複的 <code class="rounded bg-white px-1 py-0.5 font-mono">id</code>。每題需含 <code class="rounded bg-white px-1 py-0.5 font-mono">id, level, skill, question, options, answer, explanation</code>。
+            會自動跳過重複的 <code class="rounded bg-white px-1 py-0.5 font-mono">id</code>。每題需含 <code class="rounded bg-white px-1 py-0.5 font-mono">id, level, skill, question, options, answer, explanation</code>；閱讀題可選填 <code class="rounded bg-white px-1 py-0.5 font-mono">passageTitle</code> 與 <code class="rounded bg-white px-1 py-0.5 font-mono">passage</code>。
           </p>
           <textarea id="jsonImportInput" rows="7" class="mt-3 w-full rounded-xl border border-slate-300 bg-white p-3 font-mono text-xs text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" placeholder='[
   {
-    "id": "A2-G-021",
+    "id": "A2-R-011",
     "level": "A2",
-    "skill": "grammar",
-    "tags": ["preposition"],
-    "question": "My birthday is _____ July.",
-    "options": { "A": "in", "B": "on", "C": "at", "D": "to" },
+    "skill": "reading",
+    "tags": ["公告"],
+    "passageTitle": "Store Notice",
+    "passage": "We are closed on Mondays.",
+    "question": "When is the store closed?",
+    "options": { "A": "Mondays", "B": "Tuesdays", "C": "Fridays", "D": "Sundays" },
     "answer": "A",
-    "explanation": "月份前使用介系詞 in。"
+    "explanation": "公告第一句寫明 We are closed on Mondays."
   }
 ]'></textarea>
           <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -235,7 +251,7 @@
 
   <script>
     // ==============================
-    // 1. 內建 20 題 CEFR A1-A2 種子題庫
+    // 1. 內建 30 題 CEFR A1-A2 種子題庫（含 10 題閱讀測驗）
     // ==============================
     const DEFAULT_BANK = [
       // Grammar (文法) - 8 題
@@ -462,6 +478,185 @@
         },
         answer: "A",
         explanation: "電話中找人時，請對方稍等的常用語是 Hold on a moment, please."
+      },
+
+      // Reading (閱讀測驗) - 10 題（4 篇實用短文）
+      // 短文 1：社區圖書館公告（2 題）
+      {
+        id: "A2-R-001",
+        level: "A1",
+        skill: "reading",
+        tags: ["公告", "圖書館"],
+        passageTitle: "Greenwood Community Library Notice",
+        passage: "Opening Hours: Tuesday to Sunday, 9:00 a.m. – 8:00 p.m.\n(Closed on Mondays and national holidays.)\n\nBorrowing Rules:\n• Each member can borrow up to 5 books for 14 days.\n• Please return books on time.\n\nSpecial Event:\nThere will be an English Storytelling Hour for children this Saturday from 2:00 p.m. to 3:00 p.m. in Room 201. It is free for all families!",
+        question: "When is the Greenwood Community Library closed?",
+        options: {
+          A: "On Tuesdays",
+          B: "On Saturdays",
+          C: "On Mondays",
+          D: "Every afternoon"
+        },
+        answer: "C",
+        explanation: "公告第二行明確寫著 Closed on Mondays and national holidays.（週一與國定假日休館），故選 C。"
+      },
+      {
+        id: "A2-R-002",
+        level: "A2",
+        skill: "reading",
+        tags: ["公告", "圖書館"],
+        passageTitle: "Greenwood Community Library Notice",
+        passage: "Opening Hours: Tuesday to Sunday, 9:00 a.m. – 8:00 p.m.\n(Closed on Mondays and national holidays.)\n\nBorrowing Rules:\n• Each member can borrow up to 5 books for 14 days.\n• Please return books on time.\n\nSpecial Event:\nThere will be an English Storytelling Hour for children this Saturday from 2:00 p.m. to 3:00 p.m. in Room 201. It is free for all families!",
+        question: "What is true about the English Storytelling Hour?",
+        options: {
+          A: "It costs $100 per child.",
+          B: "It is held in Room 201 on Saturday afternoon.",
+          C: "It lasts for two hours.",
+          D: "Only library members can join."
+        },
+        answer: "B",
+        explanation: "活動資訊寫著 this Saturday from 2:00 p.m. to 3:00 p.m. in Room 201（週六下午在 201 教室舉行），且是免費（free）且開放所有家庭（all families），時間為 1 小時，故選 B。"
+      },
+
+      // 短文 2：朋友的 Email / 邀請函（3 題）
+      {
+        id: "A2-R-003",
+        level: "A2",
+        skill: "reading",
+        tags: ["Email", "邀請函"],
+        passageTitle: "Email: Weekend Picnic Invitation",
+        passage: "From: Amy <amy.lin@example.com>\nTo: David <david.chen@example.com>\nSubject: Picnic this Sunday!\n\nHi David,\n\nI'm planning a picnic at Riverside Park this Sunday morning. Would you like to join us? Let's meet at the south gate at 10:00 a.m. I will bring sandwiches and fruit. Could you bring some drinks and a big blanket?\n\nBy the way, my cousin Lisa is coming too. If it rains, we will meet at Sunny Cafe near the park instead.\n\nPlease reply by Friday night!\nBest,\nAmy",
+        question: "Where will Amy and David meet if the weather is good?",
+        options: {
+          A: "At Sunny Cafe",
+          B: "At Amy's house",
+          C: "At the south gate of Riverside Park",
+          D: "At the train station"
+        },
+        answer: "C",
+        explanation: "Email 提到 Let's meet at the south gate at 10:00 a.m.，地點是 Riverside Park 的南門（south gate）；只有在下雨時（If it rains）才會改到 Sunny Cafe。"
+      },
+      {
+        id: "A2-R-004",
+        level: "A2",
+        skill: "reading",
+        tags: ["Email", "邀請函"],
+        passageTitle: "Email: Weekend Picnic Invitation",
+        passage: "From: Amy <amy.lin@example.com>\nTo: David <david.chen@example.com>\nSubject: Picnic this Sunday!\n\nHi David,\n\nI'm planning a picnic at Riverside Park this Sunday morning. Would you like to join us? Let's meet at the south gate at 10:00 a.m. I will bring sandwiches and fruit. Could you bring some drinks and a big blanket?\n\nBy the way, my cousin Lisa is coming too. If it rains, we will meet at Sunny Cafe near the park instead.\n\nPlease reply by Friday night!\nBest,\nAmy",
+        question: "What does Amy ask David to bring?",
+        options: {
+          A: "Sandwiches and fruit",
+          B: "Drinks and a big blanket",
+          C: "An umbrella and chairs",
+          D: "Games for Lisa"
+        },
+        answer: "B",
+        explanation: "Amy 自己會帶三明治和水果（I will bring sandwiches and fruit.），她問 David：Could you bring some drinks and a big blanket?（可以帶一些飲料和大野餐墊嗎？），故選 B。"
+      },
+      {
+        id: "A2-R-005",
+        level: "A1",
+        skill: "reading",
+        tags: ["Email", "邀請函"],
+        passageTitle: "Email: Weekend Picnic Invitation",
+        passage: "From: Amy <amy.lin@example.com>\nTo: David <david.chen@example.com>\nSubject: Picnic this Sunday!\n\nHi David,\n\nI'm planning a picnic at Riverside Park this Sunday morning. Would you like to join us? Let's meet at the south gate at 10:00 a.m. I will bring sandwiches and fruit. Could you bring some drinks and a big blanket?\n\nBy the way, my cousin Lisa is coming too. If it rains, we will meet at Sunny Cafe near the park instead.\n\nPlease reply by Friday night!\nBest,\nAmy",
+        question: "When should David reply to Amy's email?",
+        options: {
+          A: "By Thursday morning",
+          B: "By Friday night",
+          C: "By Saturday afternoon",
+          D: "By Sunday morning"
+        },
+        answer: "B",
+        explanation: "信末清楚要求 Please reply by Friday night!（請在週五晚上前回覆），故選 B。"
+      },
+
+      // 短文 3：餐廳菜單／特價海報（2 題）
+      {
+        id: "A2-R-006",
+        level: "A1",
+        skill: "reading",
+        tags: ["菜單", "海報"],
+        passageTitle: "Happy Kitchen – Lunch Special Poster",
+        passage: "Open Daily: 11:00 a.m. – 9:00 p.m.\nLunch Special Time: Monday – Friday, 11:30 a.m. – 2:00 p.m.\n\n• Set A (Chicken Rice + Soup): NT$120\n• Set B (Beef Noodles + Iced Tea): NT$150\n• Set C (Vegetable Salad + Bread + Juice): NT$130\n\n* Add NT$30 to get a small cake.\n* Free Wi-Fi for all customers!",
+        question: "How much is Set B plus a small cake?",
+        options: {
+          A: "NT$120",
+          B: "NT$150",
+          C: "NT$160",
+          D: "NT$180"
+        },
+        answer: "D",
+        explanation: "Set B（牛肉麵＋冰紅茶）價格為 NT$150，加上 * Add NT$30 to get a small cake（加 30 元可獲得小蛋糕），150 + 30 = NT$180，故選 D。"
+      },
+      {
+        id: "A2-R-007",
+        level: "A2",
+        skill: "reading",
+        tags: ["菜單", "海報"],
+        passageTitle: "Happy Kitchen – Lunch Special Poster",
+        passage: "Open Daily: 11:00 a.m. – 9:00 p.m.\nLunch Special Time: Monday – Friday, 11:30 a.m. – 2:00 p.m.\n\n• Set A (Chicken Rice + Soup): NT$120\n• Set B (Beef Noodles + Iced Tea): NT$150\n• Set C (Vegetable Salad + Bread + Juice): NT$130\n\n* Add NT$30 to get a small cake.\n* Free Wi-Fi for all customers!",
+        question: "When can customers order the Lunch Special?",
+        options: {
+          A: "Every day from 11:00 a.m. to 9:00 p.m.",
+          B: "Weekends only, at 12:00 p.m.",
+          C: "Monday to Friday, from 11:30 a.m. to 2:00 p.m.",
+          D: "Monday to Friday, after 5:00 p.m."
+        },
+        answer: "C",
+        explanation: "海報第二行寫著 Lunch Special Time: Monday – Friday, 11:30 a.m. – 2:00 p.m.（週一至週五上午 11:30 到下午 2:00），故選 C。"
+      },
+
+      // 短文 4：旅遊與生活短故事（3 題）
+      {
+        id: "A2-R-008",
+        level: "A2",
+        skill: "reading",
+        tags: ["短故事", "旅遊"],
+        passageTitle: "A Rainy Trip to Tainan",
+        passage: "Last Saturday, Ben took the morning train from Taichung to Tainan to visit his friend, Mark. The weather was sunny when Ben left home, so he didn't bring an umbrella. However, when the train arrived in Tainan at 11:00 a.m., it started to rain heavily.\n\nMark met Ben at the station with two umbrellas. They wanted to walk around Anping Old Street, but because of the rain, they went to a famous beef soup shop first. After lunch, the sun came out again, so they finally visited the old street and took many happy photos.",
+        question: "Why didn't Ben bring an umbrella?",
+        options: {
+          A: "He lost his umbrella on the train.",
+          B: "It was sunny when he left Taichung.",
+          C: "He knew Mark had two umbrellas.",
+          D: "He wanted to buy a new one in Tainan."
+        },
+        answer: "B",
+        explanation: "第一段第二句明確說明 The weather was sunny when Ben left home, so he didn't bring an umbrella.（出門時天氣晴朗，所以他沒帶傘），故選 B。"
+      },
+      {
+        id: "A2-R-009",
+        level: "A2",
+        skill: "reading",
+        tags: ["短故事", "旅遊"],
+        passageTitle: "A Rainy Trip to Tainan",
+        passage: "Last Saturday, Ben took the morning train from Taichung to Tainan to visit his friend, Mark. The weather was sunny when Ben left home, so he didn't bring an umbrella. However, when the train arrived in Tainan at 11:00 a.m., it started to rain heavily.\n\nMark met Ben at the station with two umbrellas. They wanted to walk around Anping Old Street, but because of the rain, they went to a famous beef soup shop first. After lunch, the sun came out again, so they finally visited the old street and took many happy photos.",
+        question: "What did Ben and Mark do first after meeting at the station?",
+        options: {
+          A: "They walked around Anping Old Street.",
+          B: "They took photos in the rain.",
+          C: "They went to a beef soup shop.",
+          D: "They took a train back to Taichung."
+        },
+        answer: "C",
+        explanation: "第二段指出 because of the rain, they went to a famous beef soup shop first.（因為下雨，他們先去了一家知名的牛肉湯店），故選 C。"
+      },
+      {
+        id: "A2-R-010",
+        level: "A2",
+        skill: "reading",
+        tags: ["短故事", "旅遊"],
+        passageTitle: "A Rainy Trip to Tainan",
+        passage: "Last Saturday, Ben took the morning train from Taichung to Tainan to visit his friend, Mark. The weather was sunny when Ben left home, so he didn't bring an umbrella. However, when the train arrived in Tainan at 11:00 a.m., it started to rain heavily.\n\nMark met Ben at the station with two umbrellas. They wanted to walk around Anping Old Street, but because of the rain, they went to a famous beef soup shop first. After lunch, the sun came out again, so they finally visited the old street and took many happy photos.",
+        question: "How was the weather after lunch?",
+        options: {
+          A: "It became sunny.",
+          B: "It rained even more heavily.",
+          C: "It was very cold and snowy.",
+          D: "It stayed cloudy all day."
+        },
+        answer: "A",
+        explanation: "短文最後一句寫著 After lunch, the sun came out again（午餐後太陽又出來了），表示天氣放晴，故選 A。"
       }
     ];
 
@@ -469,10 +664,11 @@
       all: "全部",
       grammar: "文法",
       vocabulary: "字彙",
-      dialogue: "情境應答"
+      dialogue: "情境應答",
+      reading: "閱讀測驗"
     };
 
-    const STORAGE_KEY_BANK = "en_a2_trainer_bank_v1";
+    const STORAGE_KEY_BANK = "en_a2_trainer_bank_v2";
     const STORAGE_KEY_STATE = "en_a2_trainer_state_v1";
 
     // ==============================
@@ -488,7 +684,7 @@
     };
 
     let currentMode = "normal"; // "normal" | "wrong"
-    let currentSkill = "all";   // "all" | "grammar" | "vocabulary" | "dialogue"
+    let currentSkill = "all";   // "all" | "grammar" | "vocabulary" | "dialogue" | "reading"
     let currentQuestion = null;
     let isAnswered = false;
     let pendingConfirmAction = null;
@@ -561,6 +757,9 @@
       qSkillBadge: document.getElementById("qSkillBadge"),
       qIdText: document.getElementById("qIdText"),
       qTags: document.getElementById("qTags"),
+      passageCard: document.getElementById("passageCard"),
+      passageTitle: document.getElementById("passageTitle"),
+      passageContent: document.getElementById("passageContent"),
       questionText: document.getElementById("questionText"),
       optionsContainer: document.getElementById("optionsContainer"),
       feedbackBox: document.getElementById("feedbackBox"),
@@ -701,6 +900,17 @@
         span.textContent = `#${tag}`;
         el.qTags.appendChild(span);
       });
+
+      // 顯示或隱藏閱讀短文卡片
+      if (q.passage && q.passage.trim() !== "") {
+        el.passageCard.classList.remove("hidden");
+        el.passageTitle.textContent = q.passageTitle || "Reading Passage";
+        el.passageContent.innerHTML = escapeHtml(q.passage).replace(/\n/g, "<br />");
+      } else {
+        el.passageCard.classList.add("hidden");
+        el.passageTitle.textContent = "";
+        el.passageContent.innerHTML = "";
+      }
 
       el.questionText.innerHTML = escapeHtml(q.question).replace(/\n/g, "<br />");
 
@@ -912,13 +1122,13 @@
     el.restoreDefaultBtn.addEventListener("click", () => {
       openConfirm(
         "還原預設題庫？",
-        "將把題庫重設為內建的 20 題種子題目，自訂匯入的題目會被移除。",
+        "將把題庫重設為內建的 30 題種子題目，自訂匯入的題目會被移除。",
         () => {
           bank = [...DEFAULT_BANK];
           saveBank();
           updateStatsUI();
           drawNextQuestion();
-          showToast("已還原預設 20 題題庫");
+          showToast("已還原預設 30 題題庫");
         }
       );
     });
@@ -957,8 +1167,10 @@
           bank.push({
             id: item.id,
             level: item.level || "A2",
-            skill: ["grammar", "vocabulary", "dialogue"].includes(item.skill) ? item.skill : "grammar",
+            skill: ["grammar", "vocabulary", "dialogue", "reading"].includes(item.skill) ? item.skill : "grammar",
             tags: Array.isArray(item.tags) ? item.tags : [],
+            passageTitle: typeof item.passageTitle === "string" ? item.passageTitle : "",
+            passage: typeof item.passage === "string" ? item.passage : "",
             question: item.question,
             options: item.options,
             answer: item.answer,
